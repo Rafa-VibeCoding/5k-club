@@ -95,20 +95,30 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 'use strict';
 const $=id=>document.getElementById(id);
 const KEY='fiveKClub.v2', KEY1='fiveKClub.v1', GOAL=5000, ANCHOR='2026-12-22';
-// Маршрут рабочего дня (SPEC §4). prep — номер заготовки из PREP, к которой относится шаг.
+// Маршрут рабочего дня (SPEC §4). id шага и ключи пунктов (k) стабильны: перестановка шагов не сдвигает отметки.
+// prep — номер заготовки из PREP, к которой относится шаг.
+const S1='14:00–18:00',PUB='18:00–21:00';
 const ROUTE=[
- {b:'Производство',h:'до 14:00',t:'Фото для постов',p:['Фото 1','Фото 2','Фото 3','Фото 4'],prep:3},
- {b:'Производство',h:'до 14:00',t:'Видео',p:['Видео 1 снято','Видео 2 снято'],prep:2},
- {b:'Производство',h:'до 14:00',t:'Обложки',p:['Обложка 1','Обложка 2']},
- {b:'Производство',h:'до 14:00',t:'Посты 1–2',p:['Пост 1 опубликован','Пост 2 опубликован'],prep:0},
- {b:'Стрим 1',h:'14:00–18:00',t:'Старт стрима',p:['Стрим 1 начат','Story «старт»','Рассылка «онлайн»'],prep:1},
- {b:'Стрим 1',h:'14:00–18:00',t:'Середина',p:['Story «середина»']},
- {b:'Стрим 1',h:'14:00–18:00',t:'Конец',p:['Story «конец»','Стрим 1 завершён']},
- {b:'Публикация',h:'18:00–21:00',t:'Видео в магазин',p:['Видео 1 выложено','Видео 2 выложено','Story к видео 1','Story к видео 2']},
- {b:'Публикация',h:'18:00–21:00',t:'Посты 3–4',p:['Пост 3 опубликован','Пост 4 опубликован'],prep:0},
- {b:'Публикация',h:'18:00–21:00',t:'Рассылки',p:['Рассылка «бесплатная»','Рассылка «платная»'],prep:1},
- {b:'Стрим 2',h:'21:00–24:00',t:'Вечерний стрим',p:['Стрим 2 начат','Стрим 2 завершён']}
-].map((s,i)=>({...s,keys:s.p.map((_,j)=>'s'+(i+1)+'.p'+(j+1))}));
+ {id:'start',b:'Стрим 1',h:S1,t:'Старт стрима',p:['Стрим 1 начат','Story «старт»','Рассылка «онлайн»'],k:['stream1.start','story.start','mail.online'],prep:1},
+ {id:'photo',b:'Стрим 1',h:S1,t:'Фото для постов',p:['Фото 1','Фото 2','Фото 3','Фото 4'],k:['photo.1','photo.2','photo.3','photo.4'],prep:3},
+ {id:'video',b:'Стрим 1',h:S1,t:'Видео',p:['Видео 1 снято','Видео 2 снято'],k:['video.1.shot','video.2.shot'],prep:2},
+ {id:'covers',b:'Стрим 1',h:S1,t:'Обложки',p:['Обложка 1','Обложка 2'],k:['cover.1','cover.2']},
+ {id:'posts12',b:'Стрим 1',h:S1,t:'Посты 1–2',p:['Пост 1 проверен','Пост 2 проверен'],k:['post.1','post.2'],prep:0},
+ {id:'mid',b:'Стрим 1',h:S1,t:'Середина',p:['Story «середина»'],k:['story.mid']},
+ {id:'end',b:'Стрим 1',h:S1,t:'Конец',p:['Story «конец»','Стрим 1 завершён'],k:['story.end','stream1.end']},
+ {id:'shop',b:'Публикация',h:PUB,t:'Видео в магазин',p:['Видео 1 выложено','Видео 2 выложено','Story к видео 1','Story к видео 2'],k:['video.1.shop','video.2.shop','story.video1','story.video2']},
+ {id:'posts34',b:'Публикация',h:PUB,t:'Посты 3–4',p:['Пост 3 проверен','Пост 4 проверен'],k:['post.3','post.4'],prep:0},
+ {id:'mail',b:'Публикация',h:PUB,t:'Рассылки',p:['Рассылка «бесплатная»','Рассылка «платная»'],k:['mail.free','mail.paid'],prep:1},
+ {id:'stream2',b:'Стрим 2',h:'21:00–24:00',t:'Вечерний стрим',p:['Стрим 2 начат','Стрим 2 завершён'],k:['stream2.start','stream2.end']}
+].map(s=>({...s,keys:s.k}));
+const STEP_IDS=ROUTE.map(s=>s.id);
+// Порядок шагов до M11 (ключи sN.pM, «Позже» — номера шагов): перевод старых записей в стабильные ключи.
+const OLD_ORDER=['photo','video','covers','posts12','start','mid','end','shop','posts34','mail','stream2'];
+const stepById=id=>ROUTE[STEP_IDS.indexOf(id)];
+function migKey(x){if(typeof x!=='string')return null;let m=/^s(\d+)\.p(\d+)$/.exec(x);if(m){let s=stepById(OLD_ORDER[+m[1]-1]);return s&&s.keys[+m[2]-1]||null;}return ITEM_KEYS.has(x)?x:null;}
+function migLater(x){if(Number.isInteger(x))x=OLD_ORDER[x];return STEP_IDS.includes(x)?x:null;}
+// Без повторов, неизвестное — отбрасываем; повторный перевод ничего не меняет.
+const uniq=a=>[...new Set(a.filter(x=>x!==null))];
 const ITEM_KEYS=new Set(ROUTE.flatMap(s=>s.keys));
 const PREP=['Тексты постов','Рассылки','Сценарии видео','Планы фото'];
 const WD=['Вт','Ср','Чт','Пт','Сб'];
@@ -142,9 +152,7 @@ function validateV2(d){
  if(!isObj(d.days))throw Error('days');
  for(const [k,v] of Object.entries(d.days)){
   if(!isDateKey(k)||!isObj(v)||!Array.isArray(v.done)||!Array.isArray(v.later)||typeof v.closed!=='boolean')throw Error('day');
-  if(v.done.some(x=>!ITEM_KEYS.has(x))||new Set(v.done).size!==v.done.length)throw Error('done');
-  if(v.later.some(x=>!Number.isInteger(x)||x<0||x>=ROUTE.length)||new Set(v.later).size!==v.later.length)throw Error('later');
-  out.days[k]={done:[...v.done],later:[...v.later],closed:v.closed};}
+  out.days[k]={done:uniq(v.done.map(migKey)),later:uniq(v.later.map(migLater)),closed:v.closed};}
  if(!isObj(d.prep))throw Error('prep');
  for(const [k,v] of Object.entries(d.prep)){if(!isDateKey(k)||!Array.isArray(v)||v.length!==4||v.some(x=>typeof x!=='boolean'))throw Error('prep');out.prep[k]=[...v];}
  out.months=checkMonths(d.months);out.notes=checkNotes(d.notes);return out;}
@@ -157,7 +165,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){sto
 // Загрузка: v2 → читаем; нет v2 → собираем из v1 (v1 не меняется) и записываем v2.
 function load(){
  let raw;try{raw=localStorage.getItem(KEY);}catch(e){storage=false;$('warning').hidden=false;return emptyData();}
- if(raw){try{return validateV2(JSON.parse(raw));}catch(e){try{localStorage.setItem(KEY+'.broken',raw);}catch(_){}loadNote='Сохранённые данные повреждены — их копия отложена, загружено из v1';}}
+ if(raw){try{let d=validateV2(JSON.parse(raw));if(JSON.stringify(d)!==raw){data=d;save();}return d;}catch(e){try{localStorage.setItem(KEY+'.broken',raw);}catch(_){}loadNote='Сохранённые данные повреждены — их копия отложена, загружено из v1';}}
  let d=emptyData();
  try{let r1=localStorage.getItem(KEY1);if(r1)d=fromV1(validateV1(JSON.parse(r1)));}catch(e){}
  try{let le=localStorage.getItem(KEY1+'.lastExport');if(le&&!localStorage.getItem(KEY+'.lastExport'))localStorage.setItem(KEY+'.lastExport',le);}catch(e){}
@@ -185,14 +193,15 @@ document.querySelector('.tabs').addEventListener('click',e=>{let b=e.target.clos
 // Запись дня: {done:[ключи пунктов], later:[номера шагов в порядке «Позже»], closed: конфетти уже было}.
 const dayRec=k=>data.days[k]||{done:[],later:[],closed:false};
 const ensureDay=k=>data.days[k]||(data.days[k]={done:[],later:[],closed:false});
+const laterHas=(rec,i)=>rec.later.includes(ROUTE[i].id);
 const stepDone=(rec,i)=>ROUTE[i].keys.every(x=>rec.done.includes(x));
 const stepsDone=k=>{let r=dayRec(k);return ROUTE.filter((_,i)=>stepDone(r,i)).length;};
-// Порядок: шаги по номеру, отложенные («Позже») — в конце в порядке откладывания.
-function order(rec){return ROUTE.map((_,i)=>i).filter(i=>!rec.later.includes(i)).concat(rec.later);}
+// Порядок: шаги по номеру, отложенные («Позже», хранятся id шагов) — в конце в порядке откладывания.
+function order(rec){return ROUTE.map((_,i)=>i).filter(i=>!laterHas(rec,i)).concat(rec.later.map(id=>STEP_IDS.indexOf(id)));}
 function currentStep(k){let r=dayRec(k);let i=order(r).find(j=>!stepDone(r,j));return i===undefined?-1:i;}
 // Отметка идемпотентна: on=true дважды — один пункт.
 function setItem(k,key,on){if(!ITEM_KEYS.has(key))return;let r=ensureDay(k),has=r.done.includes(key);if(on&&!has)r.done.push(key);else if(!on&&has)r.done.splice(r.done.indexOf(key),1);save();}
-function postpone(k,i){let r=ensureDay(k);r.later=r.later.filter(x=>x!==i);r.later.push(i);save();}
+function postpone(k,i){let r=ensureDay(k),id=ROUTE[i].id;r.later=r.later.filter(x=>x!==id);r.later.push(id);save();}
 function nextWork(k){let x=addKey(k,1);for(let n=0;n<14&&!isWork(x);n++)x=addKey(x,1);return x;}
 const fmtDay=k=>fromKey(k).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
 const fmtShort=k=>fromKey(k).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'});
@@ -222,7 +231,7 @@ function renderToday(){
  if(!work){let n=nextWork(k);body.innerHTML=`<div class="big"><h2>${k===t?'Сегодня выходной':'Выходной'} ♡</h2><p>Следующий рабочий день — ${esc(fmtShort(n))}: ${esc(topicName(topicIdx(n)))}</p><button id="goPrep">Подготовка недели</button></div>`;return;}
  let rec=dayRec(k),done=stepsDone(k),future=k>t,cur=currentStep(k),i=pin!==null?pin:cur;
  let prog=`<div class="progress">${done===ROUTE.length?'Все 11 шагов готовы':'шаг '+(done+1)+' из '+ROUTE.length}<div class="bar"><i style="width:${done/ROUTE.length*100}%"></i></div></div>`;
- let list=`<details class="route" id="routeList"${renderToday.open?' open':''}><summary>Весь маршрут</summary><ul class="rlist">${ROUTE.map((s,j)=>{let n=s.keys.filter(x=>rec.done.includes(x)).length;return `<li><button data-open="${j}"${j===i?' class="cur"':''}><span>${j+1}. ${esc(s.t)}</span><span>${n===s.keys.length?'✓':n+' из '+s.keys.length}${rec.later.includes(j)&&n<s.keys.length?' · позже':''}</span></button></li>`;}).join('')}</ul></details>`;
+ let list=`<details class="route" id="routeList"${renderToday.open?' open':''}><summary>Весь маршрут</summary><ul class="rlist">${ROUTE.map((s,j)=>{let n=s.keys.filter(x=>rec.done.includes(x)).length;return `<li><button data-open="${j}"${j===i?' class="cur"':''}><span>${j+1}. ${esc(s.t)}</span><span>${n===s.keys.length?'✓':n+' из '+s.keys.length}${laterHas(rec,j)&&n<s.keys.length?' · позже':''}</span></button></li>`;}).join('')}</ul></details>`;
  if(i<0){let n=nextWork(k);body.innerHTML=`<div class="big"><h2>День закрыт ♡</h2><p>Все 11 шагов сделаны.<br>Дальше — ${esc(fmtShort(n))}: ${esc(topicName(topicIdx(n)))}</p></div>`+prog+list;
   if(!rec.closed&&!future){ensureDay(k).closed=true;save();confetti();buzz([15,40,15]);}return;}
  let s=ROUTE[i],ready=stepDone(rec,i);
