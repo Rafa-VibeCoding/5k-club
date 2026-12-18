@@ -75,6 +75,19 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 .choice .opts [data-mode=normal]{border-color:var(--gold)}
 .resetbtn{display:block;background:none;color:var(--muted);text-decoration:underline;font-size:13px;padding:0 2px;margin:18px 0 4px}
 .modesw{background:none;color:var(--green);text-decoration:underline;font-size:13px;padding:0 2px;margin-top:4px}
+/* M17: челлендж — карта цикла, комната котика, магазин */
+.chead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}.chead strong{font:22px Georgia,serif;color:var(--green)}.chead span{font-size:13px;color:var(--muted)}
+.purse{background:var(--green);color:#fff5e4;border-radius:14px;padding:6px 12px;font-weight:700;white-space:nowrap}
+.cmap{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px}.cmap svg{display:block;width:100%;height:auto}
+.news{background:var(--green);color:#fff5e4;border-radius:20px;padding:16px 18px;margin-bottom:12px;text-align:center}.news h2{font:22px Georgia,serif;margin-bottom:4px}.news p{color:#d6dcd3;font-size:13px;line-height:1.5}
+.room{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#f3e6d0}.room>svg{display:block;width:100%;height:auto}
+.rcat{position:absolute;padding:0;background:none;border-radius:12px;min-height:44px}.rcat:active{transform:none}.rcat svg{display:block;width:100%;height:auto;transform-origin:50% 90%;animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025,.975)}}.rcat.purr svg{animation:purr .5s ease}
+.room .yarn{transform-box:fill-box;transform-origin:center;animation:roll 4s ease-in-out infinite}@keyframes roll{40%{transform:translateX(-6px) rotate(-40deg)}70%{transform:translateX(2px) rotate(10deg)}}
+.room .fx{position:absolute;font-size:13px;font-weight:700;color:var(--green);opacity:0;pointer-events:none;animation:fxup 1s ease-out}
+.shop{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.shop button{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:left;padding:8px 12px;min-height:56px}
+.shop button b{font-weight:650}.shop button span{font-size:12px;color:var(--muted)}.shop button:disabled{opacity:.55;cursor:default}.shop .own{background:#e4ebdf;opacity:1!important}.shop .ask{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.shop .ask span{color:var(--green);font-weight:700}
+.chist{list-style:none;padding:0;margin:0;font-size:14px}.chist li{padding:8px 2px;border-bottom:1px solid var(--line)}
 .placeholder{color:var(--muted);text-align:center;margin:40px 0;line-height:1.6}
 @keyframes pop{40%{transform:scale(1.22)}}.pop{animation:pop .35s ease}
 .confetti{position:fixed;top:-14px;width:8px;height:13px;border-radius:2px;z-index:6;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(106vh) rotate(760deg)}}
@@ -97,6 +110,13 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 <section id="scrPrep" hidden><div class="section"><h2>Подготовка недели</h2><small id="prepCount"></small></div>
 <div class="pnav"><button id="prepPrev" aria-label="Предыдущая неделя">‹</button><div><strong id="prepLabel"></strong><small id="prepSub"></small></div><button id="prepNext" aria-label="Следующая неделя">›</button></div>
 <div id="prepDays"></div><p class="note-muted">Отметь, что уже готово в генераторе. В рабочий день шаг покажет, есть ли заготовка.</p></section>
+
+<section id="scrChallenge" hidden><div class="chead"><div><strong>Челлендж</strong><br><span id="cLabel"></span></div><span class="purse" id="purse"></span></div>
+<div id="cNews"></div><div class="cmap" id="cMap"></div>
+<div class="section"><h2>Комната котика</h2><small id="roomCount"></small></div><div class="room" id="room"></div>
+<div class="section"><h2>Магазин</h2><small>цена в рыбках</small></div><ul class="shop" id="shop"></ul>
+<p class="note-muted">Закрытый нормальный день — 3 рыбки, лёгкий — 1. Рыбки не сгорают и не отнимаются. Цикл 8+ из 10 — наряд для котика.</p>
+<div id="cHistBox" hidden><div class="section"><h2>Циклы</h2></div><ul class="chist" id="cHist"></ul></div></section>
 
 <section id="scrResults" hidden>
 <div class="hero"><div class="split"><span class="eyebrow">МОЙ ЗАРАБОТОК</span><span class="eyebrow" id="monthLabel"></span></div><div class="money" id="money">$0</div><div class="bar"><i id="moneybar"></i></div><div class="split"><span id="moneypercent">0%</span><span id="moneyremaining">Осталось $5 000</span></div><p class="pace" id="pace"></p><form class="entry" id="incomeForm"><input id="income" inputmode="decimal" placeholder="Сумма, например 238" aria-label="Заработанная сумма" required><button>+ Добавить</button></form><button class="history" id="editMoney">Изменить общую сумму</button></div>
@@ -123,7 +143,7 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 </main>
 <div id="choice" class="choice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" hidden><div><span class="eyebrow" style="color:var(--gold)" id="choiceDate"></span><h2 id="choiceTitle">Какой сегодня день?</h2><p>Выбери один раз. Сменить можно в «Весь маршрут».</p>
 <div class="opts"><button data-mode="normal"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#cat-jump"/></svg><span><b>Нормальный день</b><small>11 шагов — весь маршрут</small></span></button><button data-mode="light"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#cat-plaid"/></svg><span><b>Лёгкий день</b><small>9 шагов — только главное</small></span></button></div></div></div>
-<nav class="tabs" aria-label="Разделы"><button data-tab="today" aria-current="page">Сегодня</button><button data-tab="week">Неделя</button><button data-tab="results">Итоги</button></nav>
+<nav class="tabs" aria-label="Разделы"><button data-tab="today" aria-current="page">Сегодня</button><button data-tab="week">Неделя</button><button data-tab="challenge">Челлендж</button><button data-tab="results">Итоги</button></nav>
 <dialog id="editDialog"><h2 id="editTitle" style="font:24px Georgia,serif"></h2><form id="editForm"><input id="editValue" inputmode="decimal" required aria-label="Новое значение"><div class="split"><button type="button" class="secondary" id="cancel">Отмена</button><button>Сохранить</button></div></form></dialog>
 <dialog id="resetDialog" aria-labelledby="resetText"><h2 style="font:22px Georgia,serif">Начать день заново?</h2><p id="resetText" style="margin:10px 0 18px;line-height:1.5"></p><div class="split"><button type="button" id="resetYes" class="secondary">Да, заново</button><button type="button" id="resetNo" autofocus>Нет</button></div></dialog>
 <div id="toast" class="toast" hidden role="status"></div>
@@ -152,6 +172,10 @@ const STEP_IDS=ROUTE.map(s=>s.id);
 const LIGHT={start:0,photo:['photo.1','photo.2'],video:['video.1.shot'],covers:['cover.1'],posts12:0,end:0,shop:['video.1.shop','story.video1'],mail:['mail.paid'],stream2:0};
 const LIGHT_ROUTE=ROUTE.filter(s=>s.id in LIGHT).map(s=>{let ks=LIGHT[s.id]||s.keys;return {...s,keys:ks,p:ks.map(x=>s.p[s.keys.indexOf(x)])};});
 const MODES=['normal','light'];
+// Челлендж (SPEC §10, M17): рыбки за закрытый день, магазин комнаты, наряды за цикл 8+ из 10.
+const FISH_NORMAL=3,FISH_LIGHT=1;
+const SHOP=[['yarn','Клубок',2],['bowl','Миска с узором',3],['rug','Коврик',4],['post','Когтеточка',5],['bed','Лежанка',6],['plant','Растение',6],['window','Окно с видом',8],['shelf','Полка-лесенка',9],['aquarium','Аквариум',10],['lamp','Лампа-звёзды',12],['chair','Кресло',14],['castle','Домик-замок',20]].map(([id,t,price])=>({id,t,price}));
+const OUTFITS=[['bow','бантик','🎀'],['scarf','шарф','🧣'],['hat','шапка','🧢'],['glasses','очки','🕶️'],['crown','корона','👑']].map(([id,t,e])=>({id,t,e}));
 // Порядок шагов до M11 (ключи sN.pM, «Позже» — номера шагов): перевод старых записей в стабильные ключи.
 const OLD_ORDER=['photo','video','covers','posts12','start','mid','end','shop','posts34','mail','stream2'];
 const stepById=id=>ROUTE[STEP_IDS.indexOf(id)];
@@ -180,7 +204,11 @@ function isWork(k){return topicIdx(k)>=0;}
 function topicName(i){return data.settings.topics[i]||'Тема '+(i+1);}
 
 // ---------- данные ----------
-function emptyData(){return {v:2,settings:{anchor:ANCHOR,topics:Array(10).fill('')},days:{},prep:{},months:{},notes:{}};}
+function emptyData(){return {v:2,settings:{anchor:ANCHOR,topics:Array(10).fill('')},days:{},prep:{},months:{},notes:{},fish:{},room:[],cycles:{}};}
+// Челлендж: нет раздела — пусто (данные до M17); есть, но неверный — ошибка, как у остальных разделов.
+function checkFish(f){let o={};if(f==null)return o;if(!isObj(f))throw Error('fish');for(const [k,v] of Object.entries(f)){if(!isDateKey(k)||(v!==FISH_NORMAL&&v!==FISH_LIGHT))throw Error('fish');o[k]=v;}return o;}
+function checkRoom(a){if(a==null)return [];if(!Array.isArray(a)||a.some(x=>!SHOP.some(it=>it.id===x)))throw Error('room');return [...new Set(a)];}
+function checkCycles(c){let o={};if(c==null)return o;if(!isObj(c))throw Error('cycles');for(const [k,v] of Object.entries(c)){if(!isDateKey(k)||!isObj(v)||!Number.isInteger(v.n)||v.n<0||v.n>10||!Number.isInteger(v.r)||v.r<-1||v.r>=OUTFITS.length)throw Error('cycle');o[k]={n:v.n,r:v.r};}return o;}
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 function checkMonths(m){let out={};if(!isObj(m))throw Error('months');for(const [k,v] of Object.entries(m)){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(k)||typeof v!=='number'||!Number.isFinite(v)||v<0)throw Error('month');out[k]=v;}return out;}
 function checkNotes(n){let out={};if(n==null)return out;if(!isObj(n))throw Error('notes');for(const [k,v] of Object.entries(n)){if(!isDateKey(k)||!Array.isArray(v)||v.some(x=>!isObj(x)||typeof x.t!=='string'||!x.t||x.t.length>200||typeof x.d!=='boolean'))throw Error('note');out[k]=v.map(x=>({t:x.t,d:x.d}));}return out;}
@@ -196,7 +224,7 @@ function validateV2(d){
   if(MODES.includes(v.mode))out.days[k].mode=v.mode;}
  if(!isObj(d.prep))throw Error('prep');
  for(const [k,v] of Object.entries(d.prep)){if(!isDateKey(k)||!Array.isArray(v)||v.length!==4||v.some(x=>typeof x!=='boolean'))throw Error('prep');out.prep[k]=[...v];}
- out.months=checkMonths(d.months);out.notes=checkNotes(d.notes);return out;}
+ out.months=checkMonths(d.months);out.notes=checkNotes(d.notes);out.fish=checkFish(d.fish);out.room=checkRoom(d.room);out.cycles=checkCycles(d.cycles);return out;}
 function fromV1(v1){let d=emptyData();d.months={...v1.months};d.notes=v1.notes;return d;}
 // Резервная копия: v2 как есть, v1 — через миграцию. Ошибка — исключение, данные не трогаются.
 function parseBackup(text){let j=JSON.parse(text);return isObj(j)&&j.v===2?validateV2(j):fromV1(validateV1(j));}
@@ -240,19 +268,23 @@ function meow(at){let c=actx,t=c.currentTime+at,osc=c.createOscillator(),fl=c.cr
  osc.frequency.setValueAtTime(520,t);osc.frequency.exponentialRampToValueAtTime(820,t+.12);osc.frequency.exponentialRampToValueAtTime(460,t+.42);
  fl.type='lowpass';fl.frequency.setValueAtTime(1300,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.45);
  osc.connect(fl);fl.connect(g);g.connect(c.destination);osc.start(t);osc.stop(t+.5);}
+// «Буль» рыбки: короткий восходящий свип и капля.
+function bloop(at){tone(700,at,.14,{to:1400,gain:.08});tone(1568,at+.12,.16,{gain:.05});}
 const snd={last:null,
  play(kind,f,fn){this.last={kind,f};if(!audio(false))return;try{fn();}catch(e){}},
  check(n){let f=noteFreq(n);this.play('check',f,()=>{tone(f,0,.15);tone(f*2,0,.12,{gain:.04});});},
  undo(n){let f=noteFreq(n);this.play('undo',f,()=>tone(f,0,.2,{to:f*.7,gain:.06}));},
  step(n){let f=noteFreq(Math.max(1,n-4));this.play('step',f,()=>{[1,1.25,1.5].forEach((m,j)=>tone(f*m,j*.04,.5,{type:'triangle',gain:.09}));meow(.28);});},
- finale(){let f=noteFreq(15);this.play('finale',f,()=>{[0,2,4,7,9,11,14].forEach((n,j)=>tone(noteFreq(15+n),j*.13,.3,{type:'triangle',gain:.1}));[1,1.25,1.5,2].forEach(m=>tone(noteFreq(22)*m,1,1,{gain:.06}));meow(1.6);});}};
+ fish(at=0){this.play('fish',1047,()=>bloop(at));},
+ buy(){let f=noteFreq(12);this.play('buy',f,()=>{tone(f,0,.18,{type:'triangle',gain:.1});tone(f*1.5,.09,.3,{type:'triangle',gain:.09});bloop(.3);});},
+ finale(fish){let f=noteFreq(15);this.play('finale',f,()=>{if(fish)bloop(1.9);[0,2,4,7,9,11,14].forEach((n,j)=>tone(noteFreq(15+n),j*.13,.3,{type:'triangle',gain:.1}));[1,1.25,1.5,2].forEach(m=>tone(noteFreq(22)*m,1,1,{gain:.06}));meow(1.6);});}};
 function pop(el){if(!el||reduce)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
 function confetti(){if(reduce)return;const c=['#b99a62','#e0c28c','#173d30','#e8b7c3','#9fc5ab'];for(let k=0;k<44;k++){let p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[k%5];p.style.animationDuration=1.3+Math.random()*1.3+'s';p.style.animationDelay=Math.random()*.3+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3200);}}
 
 // ---------- экраны ----------
-const SCREENS={today:'scrToday',week:'scrWeek',prep:'scrPrep',results:'scrResults',settings:'scrSettings'};
+const SCREENS={today:'scrToday',week:'scrWeek',prep:'scrPrep',challenge:'scrChallenge',results:'scrResults',settings:'scrSettings'};
 let screen='today', prevScreen='today';
-function show(s){if(s!==screen&&screen!=='settings')prevScreen=screen;screen=s;for(const [k,id] of Object.entries(SCREENS))$(id).hidden=k!==s;$('gear').setAttribute('aria-pressed',s==='settings');document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.tab===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});render();scrollTo(0,0);}
+function show(s){if(s!==screen&&screen!=='settings')prevScreen=screen;if(s!=='challenge'){cNews=null;shopAsk=null;}screen=s;for(const [k,id] of Object.entries(SCREENS))$(id).hidden=k!==s;$('gear').setAttribute('aria-pressed',s==='settings');document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.tab===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});render();scrollTo(0,0);}
 $('gear').onclick=()=>show(screen==='settings'?prevScreen:'settings');
 document.querySelector('.tabs').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab==='today')openDay(todayKey());else{if(b.dataset.tab==='week')cycleRef=null;show(b.dataset.tab);}});
 
@@ -338,8 +370,8 @@ function renderToday(){
  if(finale)catFx=null;
  let prog=`<div class="progress">${done===R.length?'Все '+R.length+' шагов готовы':'шаг '+(done+1)+' из '+R.length}${trailHTML(k,i)}</div>`;
  let list=`<details class="route" id="routeList"${renderToday.open?' open':''}><summary>Весь маршрут</summary><ul class="rlist">${R.map((s,j)=>{let n=s.keys.filter(x=>rec.done.includes(x)).length;return `<li><button data-open="${j}"${j===i?' class="cur"':''}><span>${j+1}. ${esc(s.t)}</span><span>${n===s.keys.length?'✓':n+' из '+s.keys.length}${laterHas(rec,j)&&n<s.keys.length?' · позже':''}</span></button></li>`;}).join('')}</ul>${future?'':`<button class="modesw" id="modeSwitch">Сменить на ${light?'нормальный':'лёгкий'} день</button><button class="resetbtn" id="resetDay">Начать день заново</button>`}</details>`;
- if(i<0){let n=nextWork(k);body.innerHTML=`<div class="big"><h2>День закрыт ♡</h2><p>${light?'Лёгкий день: все '+R.length+' шагов сделаны.':'Все '+R.length+' шагов сделаны.'}<br>Дальше — ${esc(fmtShort(n))}: ${esc(topicName(topicIdx(n)))}</p></div>`+prog+list;catApply();
-  if(finale){ensureDay(k).closed=true;save();confetti();buzz([15,40,15]);snd.finale();catLap();}return;}
+ if(i<0){let n=nextWork(k);body.innerHTML=`<div class="big"><h2>День закрыт ♡</h2><p>${light?'Лёгкий день: все '+R.length+' шагов сделаны.':'Все '+R.length+' шагов сделаны.'}<br>Дальше — ${esc(fmtShort(n))}: ${esc(topicName(topicIdx(n)))}</p><p id="fishNote">${data.fish[k]?'+'+data.fish[k]+' 🐟 — в «Челлендже»':''}</p></div>`+prog+list;catApply();
+  if(finale){ensureDay(k).closed=true;save();let got=awardFish(k);confetti();buzz([15,40,15]);snd.finale(got);catLap();if(got)$('fishNote').textContent='+'+got+' 🐟 — в «Челлендже»';}return;}
  let s=R[i],ready=stepDone(rec,i);
  body.innerHTML=`<article class="step" id="stepCard"><div class="blk">${esc(s.b)} · ${esc(s.h)}</div><h2>${esc(s.t)}</h2>${prepNote(k,i)}${future?'<p class="prepnote">Будущий день — только просмотр</p>':''}
  <div class="items">${s.keys.map((x,j)=>`<button class="item" data-k="${x}" aria-pressed="${rec.done.includes(x)}"${future?' disabled':''}><b>✓</b>${esc(s.p[j])}</button>`).join('')}</div>
@@ -386,6 +418,92 @@ $('cyclePrev').onclick=()=>{cycleRef=addKey(cycleRef,-14);renderWeek();};$('cycl
 function monthStats(){let t=todayKey(),k=t.slice(0,8)+'01',work=0,closed=0,light=0,sum=0;for(;k<=t;k=addKey(k,1)){if(!isWork(k))continue;work++;sum+=stepsDone(k)/dayRoute(k).length;if(isClosed(k)){closed++;if(isLight(k))light++;}}return {work,closed,light,avg:work?Math.round(sum/work*100):0};}
 const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many;
 
+// ---------- челлендж: рыбки, карта цикла, комната котика (M17, SPEC §10) ----------
+// Рыбки: один раз за закрытый рабочий день (fish[дата]); не сгорают, «Начать заново» и снятие отметок их не трогают.
+function awardFish(k){if(data.fish[k]||!isWork(k)||!isClosed(k)||k>todayKey())return 0;let n=isLight(k)?FISH_LIGHT:FISH_NORMAL;data.fish[k]=n;save();return n;}
+function syncFish(){let got=0;for(const k of Object.keys(data.days))got+=awardFish(k);return got;}
+// Баланс — один источник: начислено минус цены купленного.
+const fishEarned=()=>Object.values(data.fish).reduce((a,n)=>a+n,0);
+const shopItem=id=>SHOP.find(it=>it.id===id);
+const fishBalance=()=>fishEarned()-data.room.reduce((a,id)=>a+shopItem(id).price,0);
+function buy(id){let it=shopItem(id);if(!it||data.room.includes(id)||fishBalance()<it.price)return false;data.room.push(id);save();return true;}
+const CYCLE_WORK=[0,1,2,3,4,7,8,9,10,11];
+const cycleDaysOf=start=>CYCLE_WORK.map(n=>addKey(start,n));
+const cycleClosed=start=>cycleDaysOf(start).filter(isClosed).length;
+const ddmm=k=>k.slice(8,10)+'.'+k.slice(5,7);
+const cycleLabel=start=>ddmm(start)+'–'+ddmm(addKey(start,13));
+// Итог цикла — после его последнего рабочего дня (сб недели B), при первом открытии вкладки; записывается один раз.
+// 8+ закрытых из 10 — наряд, следующий по порядку за последним полученным (по кругу), меньше — без награды.
+function settleCycles(){let t=todayKey(),last=null;
+ for(let start=data.settings.anchor;addKey(start,11)<t;start=addKey(start,14)){if(data.cycles[start])continue;
+  let n=cycleClosed(start),prev=Object.keys(data.cycles).sort().map(k=>data.cycles[k].r).filter(r=>r>=0).pop();
+  data.cycles[start]={n,r:n>=8?(prev===undefined?0:(prev+1)%OUTFITS.length):-1};last=start;}
+ if(last)save();return last;}
+const outfitsWorn=()=>OUTFITS.filter((_,r)=>Object.values(data.cycles).some(c=>c.r===r)).map(o=>o.id);
+let cNews=null, shopAsk=null;
+
+// Карта цикла: извилистая тропа, неделя A — верхний ряд, B — нижний.
+const MAP_PTS=[[30,44],[95,44],[160,44],[225,44],[290,44],[290,120],[225,120],[160,120],[95,120],[30,120]];
+const MAP_PATH='M30,44 Q62,32 95,44 T160,44 T225,44 T290,44 C336,44 336,120 290,120 Q257,132 225,120 T160,120 T95,120 T30,120';
+const SK='stroke="#173d30" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const fishSVG=(x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-10,0 Q-2,-7 6,0 Q-2,7 -10,0Z M6,0 L12,-5 L12,5Z" fill="#7fb3d5" stroke="#173d30" stroke-width="${(2.4/sc).toFixed(2)}" stroke-linejoin="round"/><circle cx="-5" cy="-1" r="1.3" fill="#173d30"/></g>`;
+function mapHTML(start){let t=todayKey(),ds=cycleDaysOf(start),closedAt=-1;
+ let st=ds.map((k,j)=>{let [x,y]=MAP_PTS[j],c=isClosed(k),light=c&&isLight(k);if(c)closedAt=j;
+  let ring=`<circle cx="${x}" cy="${y}" r="13" fill="${c?'#fff5e4':'#fffdf8'}" stroke="${k===t?'#b99a62':'#d8cdb8'}" stroke-width="${k===t?3:2}"/>`;
+  return `<g class="cst" data-k="${k}" data-st="${c?(light?'light':'normal'):k<t?'missed':'open'}">${ring}${c?fishSVG(x,y,light?.75:1.3):''}<text x="${x}" y="${y+28}" font-size="11" text-anchor="middle" fill="#77796e" font-family="system-ui">${ddmm(k)}</text></g>`;}).join('');
+ let [cx,cy]=closedAt<0?[MAP_PTS[0][0]-6,MAP_PTS[0][1]]:MAP_PTS[closedAt],pose=closedAt<0?'sleep':'walk';
+ return `<svg viewBox="0 0 340 156" role="img" aria-label="Карта цикла: закрыто ${cycleClosed(start)} из 10"><path d="${MAP_PATH}" fill="none" stroke="#e0d8c8" stroke-width="9" stroke-linecap="round"/><path d="${MAP_PATH}" fill="none" stroke="#fffdf8" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>${st}<svg id="mapCat" data-at="${closedAt}" x="${cx-24}" y="${cy-44}" width="48" height="40" viewBox="0 0 120 100"><use href="#cat-${pose}"/></svg></svg>`;}
+
+// Комната: предметы рисуются сзади вперёд; котик — отдельной кнопкой поверх.
+const star=(x,y,r)=>`<path d="M${x},${y-r} L${x+r*.3},${y-r*.3} L${x+r},${y} L${x+r*.3},${y+r*.3} L${x},${y+r} L${x-r*.3},${y+r*.3} L${x-r},${y} L${x-r*.3},${y-r*.3}Z" fill="#e0c28c"/>`;
+const ROOM_ART={
+ window:`<rect x="140" y="22" width="84" height="72" rx="6" fill="#cfe5f3"/><path d="M140,80 Q165,62 190,76 T224,70 V94 H140Z" fill="#9fc5ab"/><circle cx="206" cy="42" r="8" fill="#f3d27a"/><rect x="140" y="22" width="84" height="72" rx="6" fill="none" ${SK}/><path d="M182,22 V94 M140,58 H224" fill="none" ${SK}/><rect x="134" y="92" width="96" height="8" rx="3" fill="#d9b47f" ${SK}/>`,
+ lamp:`<path d="M80,0 V40" stroke="#173d30" stroke-width="2"/><circle cx="80" cy="60" r="16" fill="#f3d27a" opacity=".35"/><path d="M62,58 L70,40 H90 L98,58Z" fill="#e0c28c" ${SK}/>${star(52,84,6)}${star(110,74,5)}${star(70,100,4)}${star(104,104,6)}${star(40,60,4)}`,
+ shelf:`<g fill="#d9b47f" ${SK}><rect x="250" y="112" width="44" height="7" rx="2"/><rect x="274" y="84" width="44" height="7" rx="2"/><rect x="298" y="56" width="44" height="7" rx="2"/></g><path d="M260,112 v-14 h10 v14 M286,84 v-16 h8 v16 M310,56 a7,7 0 1 1 12,0" fill="#e8b7c3" ${SK}/>`,
+ aquarium:`<rect x="96" y="158" width="52" height="40" rx="3" fill="#d9b47f" ${SK}/><rect x="92" y="118" width="60" height="42" rx="5" fill="#bfe0ef" ${SK}/><path d="M94,128 H150" stroke="#7fb3d5" stroke-width="2"/>${fishSVG(116,142,.8)}<circle cx="136" cy="134" r="2.5" fill="none" stroke="#7fb3d5" stroke-width="1.5"/><circle cx="140" cy="126" r="1.8" fill="none" stroke="#7fb3d5" stroke-width="1.5"/>`,
+ chair:`<g fill="#9fc5ab" ${SK}><rect x="20" y="110" width="66" height="60" rx="16"/><rect x="12" y="160" width="82" height="26" rx="9"/><rect x="6" y="140" width="18" height="44" rx="8"/><rect x="82" y="140" width="18" height="44" rx="8"/></g><path d="M20,186 v14 M86,186 v14" ${SK}/>`,
+ post:`<rect x="226" y="196" width="40" height="10" rx="3" fill="#d9b47f" ${SK}/><rect x="238" y="112" width="16" height="86" fill="#e7cf9e" ${SK}/><path d="M238,128 h16 M238,144 h16 M238,160 h16 M238,176 h16" stroke="#b99a62" stroke-width="2"/><rect x="224" y="104" width="44" height="10" rx="4" fill="#d9b47f" ${SK}/><path d="M264,114 v18" stroke="#173d30" stroke-width="1.5"/><circle cx="264" cy="136" r="4" fill="#d9675b" ${SK}/>`,
+ castle:`<g fill="#e8b7c3" ${SK}><rect x="276" y="144" width="48" height="60"/><path d="M268,204 V122 h7 v-6 h6 v6 h6 v82Z M313,204 V122 h7 v-6 h6 v6 h6 v82Z"/></g><path d="M292,204 v-22 a8,8 0 0 1 16,0 v22Z" fill="#173d30"/><path d="M300,144 V126 M300,126 l12,4 l-12,4" fill="#d9675b" ${SK}/>`,
+ plant:`<g fill="#6fa36f" ${SK}><ellipse cx="338" cy="160" rx="6" ry="16" transform="rotate(-25 338 160)"/><ellipse cx="350" cy="156" rx="6" ry="17" transform="rotate(20 350 156)"/><ellipse cx="344" cy="150" rx="6" ry="18"/></g><path d="M330,180 H358 L354,208 H334Z" fill="#d9675b" ${SK}/>`,
+ rug:`<ellipse cx="185" cy="214" rx="80" ry="17" fill="#e8b7c3" ${SK}/><ellipse cx="185" cy="214" rx="64" ry="11" fill="none" stroke="#fffdf8" stroke-width="2" stroke-dasharray="5 5"/>`,
+ bed:`<ellipse cx="185" cy="210" rx="54" ry="16" fill="#d9675b" ${SK}/><ellipse cx="185" cy="206" rx="40" ry="9" fill="#fbefd6"/>`,
+ bowl:`<path d="M56,214 H104 Q102,232 80,232 Q58,232 56,214Z" fill="#7fb3d5" ${SK}/><path d="M64,222 l5,-4 l5,4 l5,-4 l5,4 l5,-4 l5,4" fill="none" stroke="#fffdf8" stroke-width="2"/><circle cx="74" cy="212" r="3" fill="#c98f3e"/><circle cx="84" cy="211" r="3" fill="#c98f3e"/>`,
+ yarn:`<path d="M300,224 q14,2 22,-6" fill="none" stroke="#e58f8f" stroke-width="2"/><g class="yarn"><circle cx="290" cy="222" r="11" fill="#e58f8f" ${SK}/><path d="M282,216 q8,4 14,14 M284,226 q6,-8 14,-10" fill="none" stroke="#c96a6a" stroke-width="2"/></g>`};
+const ROOM_ORDER=['window','lamp','shelf','aquarium','chair','post','castle','plant','rug','bed','bowl','yarn'];
+// Наряды — от центра головы котика.
+const S2='stroke="#173d30" stroke-width="2.4" stroke-linejoin="round"';
+const OUTFIT_ART={bow:`<g transform="translate(14 -17) rotate(20)"><path d="M0,0 L-9,-6 L-9,6Z M0,0 L9,-6 L9,6Z" fill="#d9675b" ${S2}/><circle r="2.6" fill="#d9675b" ${S2}/></g>`,
+ scarf:`<path d="M-18,13 Q0,23 18,13 L18,20 Q0,30 -18,20Z" fill="#d9675b" ${S2}/><path d="M8,21 l3,12 l7,-2 l-4,-11Z" fill="#d9675b" ${S2}/><path d="M-6,20 v6 M4,21 v6" stroke="#fbefd6" stroke-width="2"/>`,
+ hat:`<path d="M-17,-13 Q0,-38 17,-13Z" fill="#6f93c4" ${S2}/><rect x="-19" y="-15" width="38" height="6" rx="3" fill="#fbefd6" ${S2}/><circle cy="-30" r="4" fill="#fbefd6" ${S2}/>`,
+ glasses:`<g fill="#ffffff55" ${S2}><circle cx="-8.5" cy="1" r="5.5"/><circle cx="8.5" cy="1" r="5.5"/></g><path d="M-3,0 H3" ${S2}/>`,
+ crown:`<path d="M-12,-17 L-12,-29 L-6,-22 L0,-31 L6,-22 L12,-29 L12,-17Z" fill="#e0c28c" ${S2}/>`};
+// Поза: есть лежанка — лежит на ней; иначе стоит на коврике (с клубком — играет рядом).
+function roomCatHTML(){let bed=data.room.includes('bed'),pose=bed?'fed':'walk',head=bed?[40,70]:[82,46],wear=outfitsWorn(),hat=wear.includes('hat');
+ let fit=wear.map(id=>`<g transform="translate(${head[0]} ${head[1]-(id==='crown'&&hat?14:0)})">${OUTFIT_ART[id]}</g>`).join('');
+ return `<button class="rcat" id="roomCat" data-pose="${pose}" data-wear="${wear.join(' ')}" style="left:${(130/3.6).toFixed(2)}%;width:${(110/3.6).toFixed(2)}%;bottom:${bed?'8':'4'}%" aria-label="Котик в комнате${wear.length?', в наряде: '+wear.map(id=>OUTFITS.find(o=>o.id===id).t).join(', '):''}"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#cat-${pose}"/>${fit}</svg></button>`;}
+function roomHTML(){let items=ROOM_ORDER.filter(id=>data.room.includes(id)).map(id=>`<g data-item="${id}">${ROOM_ART[id]}</g>`).join('');
+ return `<svg viewBox="0 0 360 240" aria-hidden="true"><rect width="360" height="240" fill="#f3e6d0"/><rect y="172" width="360" height="68" fill="#e2cfae"/><path d="M0,172 H360" stroke="#c9b48e" stroke-width="3"/>${items}</svg>${roomCatHTML()}`;}
+
+function renderChallenge(){
+ let got=syncFish(),settled=settleCycles(),t=todayKey(),start=cycleStart(t),n=cycleClosed(start),bal=fishBalance();
+ if(settled)cNews=settled;
+ $('cLabel').textContent='Цикл '+cycleLabel(start)+' · '+n+' из 10';$('purse').textContent='🐟 '+bal;
+ let news='';if(cNews){let c=data.cycles[cNews];news=c.r>=0?`<div class="news" id="cycleNews" data-r="${c.r}"><h2>Цикл пройден ${OUTFITS[c.r].e}</h2><p>${cycleLabel(cNews)} · ${c.n} из 10. Котику — ${OUTFITS[c.r].t}!</p></div>`
+  :`<div class="news" id="cycleNews" data-r="-1"><h2>Новый цикл — новая тропа ♡</h2><p>${cycleLabel(cNews)} · ${c.n} из 10. Котик уже ждёт на старте.</p></div>`;}
+ $('cNews').innerHTML=news;$('cMap').innerHTML=mapHTML(start);$('room').innerHTML=roomHTML();
+ $('roomCount').textContent=data.room.length+' из '+SHOP.length;
+ $('shop').innerHTML=SHOP.map(it=>{let own=data.room.includes(it.id),ask=shopAsk===it.id,can=bal>=it.price;
+  return `<li><button data-buy="${it.id}" class="${own?'own':ask?'ask':''}"${own||!can?' disabled':''}><b>${esc(it.t)}</b><span>${own?'в комнате ✓':ask?'Купить за '+it.price+' 🐟?':it.price+' 🐟'}</span></button></li>`;}).join('');
+ let hist=Object.keys(data.cycles).sort().reverse();$('cHistBox').hidden=!hist.length;
+ $('cHist').innerHTML=hist.map(k=>{let c=data.cycles[k];return `<li>${cycleLabel(k)} · ${c.n}/10${c.r>=0?' · '+OUTFITS[c.r].e:''}</li>`;}).join('');
+ if(settled&&data.cycles[settled].r>=0){confetti();snd.finale(false);buzz([15,40,15]);}
+ else if(got){snd.fish();toast('+'+got+' 🐟');}}
+$('shop').addEventListener('click',e=>{let b=e.target.closest('[data-buy]');if(!b||b.disabled)return;let id=b.dataset.buy;
+ if(shopAsk!==id){shopAsk=id;renderChallenge();return;}
+ shopAsk=null;if(buy(id)){snd.buy();buzz([10,30,10]);toast(shopItem(id).t+' — в комнате ♡');}renderChallenge();});
+$('scrChallenge').addEventListener('click',e=>{let cat=!!e.target.closest('#roomCat');if(shopAsk&&!e.target.closest('[data-buy]')){shopAsk=null;renderChallenge();}
+ if(!cat)return;let c=$('roomCat');c.classList.remove('purr');void c.offsetWidth;c.classList.add('purr');buzz(6);
+ let fx=document.createElement('span');fx.className='fx';fx.textContent='мрр ♡';fx.setAttribute('aria-hidden','true');fx.style.left=(parseFloat(c.style.left)+12)+'%';fx.style.bottom='42%';$('room').appendChild(fx);setTimeout(()=>fx.remove(),1100);});
 // ---------- итоги: доход, дела, копия ----------
 function monthWorkDays(){let t=todayKey(),k=t.slice(0,8)+'01',total=0,before=0;for(;k.slice(0,7)===t.slice(0,7);k=addKey(k,1)){if(!isWork(k))continue;total++;if(k<t)before++;}return {total,before,left:total-before};}
 function paceText(m){if(m>=GOAL)return '';let w=monthWorkDays();if(!w.total)return '';let diff=m-Math.round(GOAL*w.before/w.total),s=diff>=0?'По плану ♡'+(diff>0?' · впереди на '+usd(diff):''):'Ниже плана на '+usd(-diff);return w.left?s+' · нужно ≈ '+usd(Math.ceil((GOAL-m)/w.left))+' в рабочий день':s;}
@@ -419,7 +537,7 @@ $('prefFlags').addEventListener('click',e=>{let b=e.target.closest('[data-pref]'
 $('topicFields').addEventListener('input',e=>{let i=e.target.dataset.t;if(i===undefined)return;data.settings.topics[+i]=e.target.value.trim().slice(0,60);save();});
 $('anchor').addEventListener('change',e=>{let v=e.target.value;if(isDateKey(v)&&fromKey(v).getDay()===2){data.settings.anchor=v;save();toast('Старт цикла сохранён');}else{toast('Старт цикла — вторник');e.target.value=data.settings.anchor;}});
 
-function render(){if(screen!=='today')setChoice(false);if(screen==='settings')renderSettings();else if(screen==='results')renderResults();else if(screen==='today')renderToday();else if(screen==='prep')renderPrep();else if(screen==='week')renderWeek();}
+function render(){if(screen!=='today')setChoice(false);if(screen==='challenge')renderChallenge();else if(screen==='settings')renderSettings();else if(screen==='results')renderResults();else if(screen==='today')renderToday();else if(screen==='prep')renderPrep();else if(screen==='week')renderWeek();}
 // Вернулись в приложение на следующий день — «Сегодня» показывает новый день.
 let lastDay=todayKey();document.addEventListener('visibilitychange',()=>{if(!document.hidden){let now=todayKey();if(now!==lastDay){if(selDay===lastDay){selDay=now;pin=null;}lastDay=now;}render();}});
 show('today');if(loadNote)toast(loadNote);
