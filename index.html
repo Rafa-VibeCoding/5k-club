@@ -44,6 +44,9 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 .pday{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin:9px 0}.pday h3{margin:0 0 8px;font-size:15px}.pday h3 span{color:var(--muted);font-weight:400}
 .pflags{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pflags button{display:flex;align-items:center;gap:8px;background:#f3eee4;color:var(--ink);text-align:left;padding:6px 10px;font-size:14px}.pflags b{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:transparent;font-size:12px}.pflags button[aria-pressed=true]{background:#e4ebdf}.pflags button[aria-pressed=true] b{background:var(--gold);color:#fff}
 .linkbtn{background:#eae5da;color:var(--green);font-weight:650;width:100%;margin-top:14px}
+.wlist{list-style:none;padding:0;margin:0}.wlist button{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:6px 0;padding:8px 12px;color:var(--ink);text-align:left}.wlist .d{width:74px;flex:none;font-size:13px;color:var(--muted)}.wlist .t{flex:1;min-width:0;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wlist .st{font-size:12px;white-space:nowrap;color:var(--muted)}
+.wlist .off{background:none;border-style:dashed}.wlist .off .t{font-weight:400;color:var(--muted)}.wlist .today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.st.closed{color:#2f6a4c;font-weight:700}.st.missed{color:#8b3429}.st.work{color:var(--green)}
+.stats{display:flex;gap:8px;margin-top:12px}.stats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.stats strong{display:block;font:24px Georgia,serif;color:var(--green)}.stats span{font-size:12px;color:var(--muted)}
 .placeholder{color:var(--muted);text-align:center;margin:40px 0;line-height:1.6}
 @keyframes pop{40%{transform:scale(1.22)}}.pop{animation:pop .35s ease}
 .confetti{position:fixed;top:-14px;width:8px;height:13px;border-radius:2px;z-index:6;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(106vh) rotate(760deg)}}
@@ -56,7 +59,9 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 <div id="todayBody"></div>
 </section>
 
-<section id="scrWeek" hidden><p class="placeholder">Календарь цикла появится в следующей версии.</p><button class="linkbtn" data-prep>Подготовка недели</button></section>
+<section id="scrWeek" hidden><div class="section"><h2>Цикл</h2><small id="weekSub"></small></div>
+<div class="pnav"><button id="cyclePrev" aria-label="Предыдущий цикл">‹</button><div><strong id="cycleLabel"></strong><small id="cycleCount"></small></div><button id="cycleNext" aria-label="Следующий цикл">›</button></div>
+<ul class="wlist" id="cycleDays"></ul><button class="linkbtn" data-prep>Подготовка недели</button></section>
 
 <section id="scrPrep" hidden><div class="section"><h2>Подготовка недели</h2><small id="prepCount"></small></div>
 <div class="pnav"><button id="prepPrev" aria-label="Предыдущая неделя">‹</button><div><strong id="prepLabel"></strong><small id="prepSub"></small></div><button id="prepNext" aria-label="Следующая неделя">›</button></div>
@@ -64,6 +69,7 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 
 <section id="scrResults" hidden>
 <div class="hero"><div class="split"><span class="eyebrow">МОЙ ЗАРАБОТОК</span><span class="eyebrow" id="monthLabel"></span></div><div class="money" id="money">$0</div><div class="bar"><i id="moneybar"></i></div><div class="split"><span id="moneypercent">0%</span><span id="moneyremaining">Осталось $5 000</span></div><p class="pace" id="pace"></p><form class="entry" id="incomeForm"><input id="income" inputmode="decimal" placeholder="Сумма, например 238" aria-label="Заработанная сумма" required><button>+ Добавить</button></form><button class="history" id="editMoney">Изменить общую сумму</button></div>
+<div class="stats"><div><strong id="stClosed">0</strong><span id="stClosedSub">дней закрыто</span></div><div><strong id="stAvg">0%</strong><span>шагов в среднем за рабочий день</span></div></div>
 <div class="section"><h2>Мои дела</h2><small id="noteCount"></small></div>
 <form class="noteForm" id="noteForm"><input id="noteInput" maxlength="200" placeholder="Что нужно сделать…" aria-label="Новое дело" autocomplete="off"><button aria-label="Добавить дело">+</button></form><ul id="notes" class="notes"></ul>
 <div class="tools"><button id="export">Сохранить копию</button><button id="import">Загрузить копию</button></div><input type="file" id="file" accept="application/json,.json" hidden>
@@ -173,7 +179,7 @@ const SCREENS={today:'scrToday',week:'scrWeek',prep:'scrPrep',results:'scrResult
 let screen='today', prevScreen='today';
 function show(s){if(s!==screen&&screen!=='settings')prevScreen=screen;screen=s;for(const [k,id] of Object.entries(SCREENS))$(id).hidden=k!==s;$('gear').setAttribute('aria-pressed',s==='settings');document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.tab===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});render();scrollTo(0,0);}
 $('gear').onclick=()=>show(screen==='settings'?prevScreen:'settings');
-document.querySelector('.tabs').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab==='today')openDay(todayKey());else show(b.dataset.tab);});
+document.querySelector('.tabs').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab==='today')openDay(todayKey());else{if(b.dataset.tab==='week')cycleRef=null;show(b.dataset.tab);}});
 
 // ---------- маршрут дня ----------
 // Запись дня: {done:[ключи пунктов], later:[номера шагов в порядке «Позже»], closed: конфетти уже было}.
@@ -232,11 +238,26 @@ $('todayBody').addEventListener('click',e=>{let b=e.target.closest('button');if(
  if(b.id==='laterBtn'){let i=pin!==null?pin:currentStep(k);postpone(k,i);pin=null;renderToday();toast('Шаг перенесён в конец');return;}
  if(b.dataset.open!==undefined){pin=+b.dataset.open;renderToday.open=false;renderToday();scrollTo(0,0);}});
 
+// ---------- неделя: 14 дней цикла ----------
+// Статус дня — только из отметок: долга нет, пропущенный день не влияет на следующий.
+function dayStatus(k){if(!isWork(k))return {s:'выходной',c:'off'};let r=dayRec(k),n=stepsDone(k);if(n===ROUTE.length)return {s:'закрыт',c:'closed'};if(r.done.length)return {s:'в работе '+n+' из '+ROUTE.length,c:'work'};return k<todayKey()?{s:'пропущен',c:'missed'}:{s:'не начат',c:''};}
+const cycleStart=k=>addKey(k,-slotOf(k));
+let cycleRef=null;
+function renderWeek(){if(!cycleRef)cycleRef=cycleStart(todayKey());let t=todayKey(),ds=[...Array(14)].map((_,n)=>addKey(cycleRef,n)),f=k=>fromKey(k).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+ $('cycleLabel').textContent=f(ds[0])+' — '+f(ds[13]);$('weekSub').textContent=ds.includes(t)?'текущий цикл':'';
+ $('cycleCount').textContent='закрыто '+ds.filter(k=>isWork(k)&&stepsDone(k)===ROUTE.length).length+' из 10';
+ $('cycleDays').innerHTML=ds.map(k=>{let st=dayStatus(k),w=isWork(k);return `<li><button data-day="${k}" class="${w?'':'off'}${k===t?' today':''}"><span class="d">${esc(fmtShort(k))}</span><span class="t">${w?esc(topicName(topicIdx(k))):'выходной'}</span>${w?`<span class="st ${st.c}">${st.s}</span>`:''}</button></li>`;}).join('');}
+$('cycleDays').addEventListener('click',e=>{let b=e.target.closest('button');if(b)openDay(b.dataset.day);});
+$('cyclePrev').onclick=()=>{cycleRef=addKey(cycleRef,-14);renderWeek();};$('cycleNext').onclick=()=>{cycleRef=addKey(cycleRef,14);renderWeek();};
+
+// Месяц: рабочие дни с 1-го по сегодня, сколько закрыто и средний % шагов.
+function monthStats(){let t=todayKey(),k=t.slice(0,8)+'01',work=0,closed=0,sum=0;for(;k<=t;k=addKey(k,1)){if(!isWork(k))continue;work++;let n=stepsDone(k);sum+=n/ROUTE.length;if(n===ROUTE.length)closed++;}return {work,closed,avg:work?Math.round(sum/work*100):0};}
+
 // ---------- итоги: доход, дела, копия ----------
 function monthWorkDays(){let t=todayKey(),k=t.slice(0,8)+'01',total=0,before=0;for(;k.slice(0,7)===t.slice(0,7);k=addKey(k,1)){if(!isWork(k))continue;total++;if(k<t)before++;}return {total,before,left:total-before};}
 function paceText(m){if(m>=GOAL)return '';let w=monthWorkDays();if(!w.total)return '';let diff=m-Math.round(GOAL*w.before/w.total),s=diff>=0?'По плану ♡'+(diff>0?' · впереди на '+usd(diff):''):'Ниже плана на '+usd(-diff);return w.left?s+' · нужно ≈ '+usd(Math.ceil((GOAL-m)/w.left))+' в рабочий день':s;}
 function backupDue(){let has=Object.values(data.months).some(n=>n>0)||Object.keys(data.days).length||Object.values(data.notes).some(l=>l.length);if(!has)return false;let last=localStorage.getItem(KEY+'.lastExport');return !last||!isDateKey(last)||dayNum(todayKey())-dayNum(last)>14;}
-function renderResults(){let m=data.months[monthKey()]||0;$('monthLabel').textContent=new Date().toLocaleDateString('ru-RU',{month:'long',year:'numeric'}).toUpperCase();$('money').textContent=usd(m);$('moneybar').style.width=Math.min(100,m/GOAL*100)+'%';$('moneypercent').textContent=num(Math.round(m/GOAL*1000)/10)+'% от $5 000';$('moneyremaining').textContent=m>=GOAL?'Цель достигнута ♡':'Осталось '+usd(GOAL-m);$('pace').textContent=paceText(m);try{$('backup').hidden=!backupDue();}catch(e){}renderNotes();}
+function renderResults(){let m=data.months[monthKey()]||0;$('monthLabel').textContent=new Date().toLocaleDateString('ru-RU',{month:'long',year:'numeric'}).toUpperCase();$('money').textContent=usd(m);$('moneybar').style.width=Math.min(100,m/GOAL*100)+'%';$('moneypercent').textContent=num(Math.round(m/GOAL*1000)/10)+'% от $5 000';$('moneyremaining').textContent=m>=GOAL?'Цель достигнута ♡':'Осталось '+usd(GOAL-m);$('pace').textContent=paceText(m);try{$('backup').hidden=!backupDue();}catch(e){}let st=monthStats();$('stClosed').textContent=st.closed+' из '+st.work;$('stClosedSub').textContent='рабочих дней закрыто в этом месяце';$('stAvg').textContent=st.avg+'%';renderNotes();}
 function renderNotes(){let list=data.notes[todayKey()]||[],done=list.filter(n=>n.d).length;$('noteCount').textContent=list.length?done+' из '+list.length:'';$('notes').innerHTML=list.length?list.map((n,j)=>`<li class="note${n.d?' done':''}"><button class="check" data-n="${j}" aria-pressed="${n.d}" aria-label="Отметить">✓</button><span>${esc(n.t)}</span><button class="del" data-del="${j}" aria-label="Удалить">×</button></li>`).join(''):'<li class="notesEmpty">Пока пусто — запиши, что нужно сделать</li>';}
 function animateMoney(a,b){pop($('money'));if(reduce)return;let t0=performance.now();(function step(t){let p=Math.min(1,(t-t0)/650),e=1-Math.pow(1-p,3);$('money').textContent=usd(p<1?Math.round(a+(b-a)*e):b);if(p<1)requestAnimationFrame(step);})(t0);}
 let editAction=null;
@@ -263,7 +284,7 @@ function renderSettings(){
 $('topicFields').addEventListener('input',e=>{let i=e.target.dataset.t;if(i===undefined)return;data.settings.topics[+i]=e.target.value.trim().slice(0,60);save();});
 $('anchor').addEventListener('change',e=>{let v=e.target.value;if(isDateKey(v)&&fromKey(v).getDay()===2){data.settings.anchor=v;save();toast('Старт цикла сохранён');}else{toast('Старт цикла — вторник');e.target.value=data.settings.anchor;}});
 
-function render(){if(screen==='settings')renderSettings();else if(screen==='results')renderResults();else if(screen==='today')renderToday();else if(screen==='prep')renderPrep();}
+function render(){if(screen==='settings')renderSettings();else if(screen==='results')renderResults();else if(screen==='today')renderToday();else if(screen==='prep')renderPrep();else if(screen==='week')renderWeek();}
 // Вернулись в приложение на следующий день — «Сегодня» показывает новый день.
 let lastDay=todayKey();document.addEventListener('visibilitychange',()=>{if(!document.hidden){let now=todayKey();if(now!==lastDay){if(selDay===lastDay){selDay=now;pin=null;}lastDay=now;}render();}});
 show('today');if(loadNote)toast(loadNote);
