@@ -73,6 +73,7 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 .choice .opts button{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:112px;text-align:left;background:var(--card);border:2px solid var(--line);color:var(--ink);border-radius:22px}
 .choice .opts svg{width:96px;height:80px;flex:none}.choice .opts b{display:block;font:22px Georgia,serif;color:var(--green)}.choice .opts small{display:block;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4}
 .choice .opts [data-mode=normal]{border-color:var(--gold)}
+.resetbtn{display:block;background:none;color:var(--muted);text-decoration:underline;font-size:13px;padding:0 2px;margin:18px 0 4px}
 .modesw{background:none;color:var(--green);text-decoration:underline;font-size:13px;padding:0 2px;margin-top:4px}
 .placeholder{color:var(--muted);text-align:center;margin:40px 0;line-height:1.6}
 @keyframes pop{40%{transform:scale(1.22)}}.pop{animation:pop .35s ease}
@@ -124,6 +125,7 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 <div class="opts"><button data-mode="normal"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#cat-jump"/></svg><span><b>Нормальный день</b><small>11 шагов — весь маршрут</small></span></button><button data-mode="light"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#cat-plaid"/></svg><span><b>Лёгкий день</b><small>9 шагов — только главное</small></span></button></div></div></div>
 <nav class="tabs" aria-label="Разделы"><button data-tab="today" aria-current="page">Сегодня</button><button data-tab="week">Неделя</button><button data-tab="results">Итоги</button></nav>
 <dialog id="editDialog"><h2 id="editTitle" style="font:24px Georgia,serif"></h2><form id="editForm"><input id="editValue" inputmode="decimal" required aria-label="Новое значение"><div class="split"><button type="button" class="secondary" id="cancel">Отмена</button><button>Сохранить</button></div></form></dialog>
+<dialog id="resetDialog" aria-labelledby="resetText"><h2 style="font:22px Georgia,serif">Начать день заново?</h2><p id="resetText" style="margin:10px 0 18px;line-height:1.5"></p><div class="split"><button type="button" id="resetYes" class="secondary">Да, заново</button><button type="button" id="resetNo" autofocus>Нет</button></div></dialog>
 <div id="toast" class="toast" hidden role="status"></div>
 <script>
 'use strict';
@@ -335,7 +337,7 @@ function renderToday(){
  let rec=dayRec(k),R=routeOf(rec),light=rec.mode==='light',done=stepsDone(k),future=k>t,cur=currentStep(k),i=pin!==null?pin:cur,finale=i<0&&!rec.closed&&!future;
  if(finale)catFx=null;
  let prog=`<div class="progress">${done===R.length?'Все '+R.length+' шагов готовы':'шаг '+(done+1)+' из '+R.length}${trailHTML(k,i)}</div>`;
- let list=`<details class="route" id="routeList"${renderToday.open?' open':''}><summary>Весь маршрут</summary><ul class="rlist">${R.map((s,j)=>{let n=s.keys.filter(x=>rec.done.includes(x)).length;return `<li><button data-open="${j}"${j===i?' class="cur"':''}><span>${j+1}. ${esc(s.t)}</span><span>${n===s.keys.length?'✓':n+' из '+s.keys.length}${laterHas(rec,j)&&n<s.keys.length?' · позже':''}</span></button></li>`;}).join('')}</ul>${future?'':`<button class="modesw" id="modeSwitch">Сменить на ${light?'нормальный':'лёгкий'} день</button>`}</details>`;
+ let list=`<details class="route" id="routeList"${renderToday.open?' open':''}><summary>Весь маршрут</summary><ul class="rlist">${R.map((s,j)=>{let n=s.keys.filter(x=>rec.done.includes(x)).length;return `<li><button data-open="${j}"${j===i?' class="cur"':''}><span>${j+1}. ${esc(s.t)}</span><span>${n===s.keys.length?'✓':n+' из '+s.keys.length}${laterHas(rec,j)&&n<s.keys.length?' · позже':''}</span></button></li>`;}).join('')}</ul>${future?'':`<button class="modesw" id="modeSwitch">Сменить на ${light?'нормальный':'лёгкий'} день</button><button class="resetbtn" id="resetDay">Начать день заново</button>`}</details>`;
  if(i<0){let n=nextWork(k);body.innerHTML=`<div class="big"><h2>День закрыт ♡</h2><p>${light?'Лёгкий день: все '+R.length+' шагов сделаны.':'Все '+R.length+' шагов сделаны.'}<br>Дальше — ${esc(fmtShort(n))}: ${esc(topicName(topicIdx(n)))}</p></div>`+prog+list;catApply();
   if(finale){ensureDay(k).closed=true;save();confetti();buzz([15,40,15]);snd.finale();catLap();}return;}
  let s=R[i],ready=stepDone(rec,i);
@@ -343,6 +345,14 @@ function renderToday(){
  <div class="items">${s.keys.map((x,j)=>`<button class="item" data-k="${x}" aria-pressed="${rec.done.includes(x)}"${future?' disabled':''}><b>✓</b>${esc(s.p[j])}</button>`).join('')}</div>
  <div class="go"><button class="next" id="nextBtn"${ready?'':' disabled'}>Дальше</button>${ready||future?'':'<button class="later" id="laterBtn">Позже</button>'}</div></article>`+prog+list;catApply();}
 $('toToday').onclick=()=>openDay(todayKey());
+// «Начать день заново» (M16, SPEC §9): снимает отметки, «Позже», закрытие/финал и режим дня. Заготовки, доход, дела и рыбки — вне записи дня, не трогаются.
+function resetDay(k){delete data.days[k];save();}
+let resetKey=null;
+function askReset(k){resetKey=k;$('resetText').textContent='Снять все отметки за '+fmtShort(k)+'? Вернуть нельзя.';$('resetDialog').showModal();$('resetNo').focus();}
+$('resetNo').onclick=()=>{resetKey=null;$('resetDialog').close();};
+$('resetDialog').addEventListener('close',()=>{resetKey=null;});
+$('resetYes').onclick=()=>{let k=resetKey;$('resetDialog').close();if(!k)return;resetDay(k);pin=null;catFx=null;renderToday.cat=null;renderToday.open=false;
+ if(selDay===k)renderToday();toast('День начат заново');};
 // Оверлей выбора дня (M15): пока открыт, остальное приложение inert; закрывается только выбором.
 function setChoice(on){let c=$('choice');document.querySelector('main').inert=on;document.querySelector('.tabs').inert=on;
  if(on){$('choiceDate').textContent=fmtDay(selDay).toUpperCase();if(c.hidden){c.hidden=false;c.querySelector('button').focus();}}else c.hidden=true;}
@@ -352,6 +362,7 @@ $('todayBody').addEventListener('toggle',e=>{if(e.target.id==='routeList')render
 $('todayBody').addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;let k=selDay;
  if(b.id==='goPrep'){openPrep();return;}
  if(b.id==='modeSwitch'){let m=isLight(k)?'normal':'light';setMode(k,m);pin=null;renderToday();buzz(8);toast(m==='light'?'Теперь лёгкий день — отметки на месте':'Теперь нормальный день — отметки на месте');return;}
+ if(b.id==='resetDay'){askReset(k);return;}
  if(b.id==='cat'){catPlay('purr');buzz(6);return;}
  if(b.dataset.k){let i=pin!==null?pin:currentStep(k),was=stepDone(dayRec(k),i),on=b.getAttribute('aria-pressed')!=='true';pin=i;catFx=on?'on':'off';setItem(k,b.dataset.k,on);if(on)snd.check(itemsDone(k));else snd.undo(itemsDone(k)+1);renderToday();buzz(8);pop(document.querySelector(`[data-k="${b.dataset.k}"] b`));if(!was&&stepDone(dayRec(k),i)){toast('Шаг готов ✓');buzz([10,30,10]);$('stepCard').classList.add('win');}return;}
  if(b.id==='nextBtn'){pin=null;catFx='next';if(currentStep(k)>=0||dayRec(k).closed)snd.step(itemsDone(k));renderToday();return;}
