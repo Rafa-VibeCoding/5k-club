@@ -40,6 +40,10 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--green);font-weight:650;padding:12px 2px;min-height:44px}
 .rlist{list-style:none;padding:0;margin:0}.rlist button{display:flex;justify-content:space-between;gap:10px;width:100%;background:none;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);text-align:left;padding:8px 2px}.rlist button span:last-child{color:var(--muted);font-size:13px;white-space:nowrap}.rlist .cur{color:var(--green);font-weight:700}
 .big{background:var(--green);color:#fff5e4;border-radius:24px;padding:26px 22px;text-align:center}.big h2{font:30px Georgia,serif;margin-bottom:8px}.big p{color:#d6dcd3;font-size:14px;line-height:1.5}.big button{margin-top:16px;background:#e0c28c;color:var(--green);font-weight:700;padding:0 18px}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}.pnav button{background:#eae5da;color:var(--green);width:44px;font-size:22px}.pnav div{text-align:center}.pnav strong{display:block}.pnav small{color:var(--muted)}
+.pday{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin:9px 0}.pday h3{margin:0 0 8px;font-size:15px}.pday h3 span{color:var(--muted);font-weight:400}
+.pflags{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pflags button{display:flex;align-items:center;gap:8px;background:#f3eee4;color:var(--ink);text-align:left;padding:6px 10px;font-size:14px}.pflags b{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:transparent;font-size:12px}.pflags button[aria-pressed=true]{background:#e4ebdf}.pflags button[aria-pressed=true] b{background:var(--gold);color:#fff}
+.linkbtn{background:#eae5da;color:var(--green);font-weight:650;width:100%;margin-top:14px}
 .placeholder{color:var(--muted);text-align:center;margin:40px 0;line-height:1.6}
 @keyframes pop{40%{transform:scale(1.22)}}.pop{animation:pop .35s ease}
 .confetti{position:fixed;top:-14px;width:8px;height:13px;border-radius:2px;z-index:6;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(106vh) rotate(760deg)}}
@@ -52,9 +56,11 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 <div id="todayBody"></div>
 </section>
 
-<section id="scrWeek" hidden><p class="placeholder">Календарь цикла появится в следующей версии.</p></section>
+<section id="scrWeek" hidden><p class="placeholder">Календарь цикла появится в следующей версии.</p><button class="linkbtn" data-prep>Подготовка недели</button></section>
 
-<section id="scrPrep" hidden><div class="section"><h2>Подготовка недели</h2></div><p class="placeholder">Экран подготовки появится в следующей версии.</p></section>
+<section id="scrPrep" hidden><div class="section"><h2>Подготовка недели</h2><small id="prepCount"></small></div>
+<div class="pnav"><button id="prepPrev" aria-label="Предыдущая неделя">‹</button><div><strong id="prepLabel"></strong><small id="prepSub"></small></div><button id="prepNext" aria-label="Следующая неделя">›</button></div>
+<div id="prepDays"></div><p class="note-muted">Отметь, что уже готово в генераторе. В рабочий день шаг покажет, есть ли заготовка.</p></section>
 
 <section id="scrResults" hidden>
 <div class="hero"><div class="split"><span class="eyebrow">МОЙ ЗАРАБОТОК</span><span class="eyebrow" id="monthLabel"></span></div><div class="money" id="money">$0</div><div class="bar"><i id="moneybar"></i></div><div class="split"><span id="moneypercent">0%</span><span id="moneyremaining">Осталось $5 000</span></div><p class="pace" id="pace"></p><form class="entry" id="incomeForm"><input id="income" inputmode="decimal" placeholder="Сумма, например 238" aria-label="Заработанная сумма" required><button>+ Добавить</button></form><button class="history" id="editMoney">Изменить общую сумму</button></div>
@@ -71,6 +77,7 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 <div class="section"><h2>Цикл</h2></div>
 <div class="fields"><div class="field"><label for="anchor">Старт цикла (вторник)</label><input type="date" id="anchor"></div></div>
 <p class="note-muted">14 дней: неделя A — темы 1–5, неделя B — темы 6–10. Вс и Пн — выходные.</p>
+<button class="linkbtn" data-prep>Подготовка недели</button>
 </section>
 
 <p id="warning" class="warning" hidden>Браузер не разрешает сохранение. Сохрани резервную копию перед закрытием.</p>
@@ -186,7 +193,22 @@ const fmtShort=k=>fromKey(k).toLocaleDateString('ru-RU',{weekday:'short',day:'nu
 function weekLabel(k){let s=slotOf(k);return 'неделя '+(s<7?'A':'B')+' · день '+(s%7+1)+' из 5';}
 let selDay=todayKey(), pin=null;
 function openDay(k){selDay=k;pin=null;show('today');}
-function prepNote(k,i){return '';}
+// Заготовки: prep[дата] = 4 флага в порядке PREP.
+const prepOf=k=>data.prep[k]||[false,false,false,false];
+function prepNote(k,i){let n=ROUTE[i].prep;if(n===undefined)return '';return prepOf(k)[n]?`<p class="prepnote ok">${PREP[n]}: заготовка готова ✓</p>`:`<p class="prepnote">${PREP[n]}: заготовки нет — сделай в генераторе</p>`;}
+// Неделя подготовки: в рабочий день — текущая рабочая неделя, в выходной — ближайшая следующая.
+function prepStart(k){return isWork(k)?addKey(k,-(slotOf(k)%7)):nextWork(k);}
+const prepDaysOf=start=>[0,1,2,3,4].map(n=>addKey(start,n));
+let prepRef=null;
+function openPrep(){prepRef=prepStart(todayKey());show('prep');}
+function setPrep(k,n,on){let f=[...prepOf(k)];f[n]=on;if(f.some(Boolean))data.prep[k]=f;else delete data.prep[k];save();}
+function renderPrep(){if(!prepRef)prepRef=prepStart(todayKey());let ds=prepDaysOf(prepRef),cnt=ds.reduce((a,k)=>a+prepOf(k).filter(Boolean).length,0);
+ $('prepLabel').textContent=fromKey(ds[0]).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+' — '+fromKey(ds[4]).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+ $('prepSub').textContent='неделя '+(slotOf(ds[0])<7?'A':'B');$('prepCount').textContent='готово '+cnt+' из 20';
+ $('prepDays').innerHTML=ds.map(k=>`<div class="pday"><h3>${esc(fmtShort(k))} <span>· ${esc(topicName(topicIdx(k)))}</span></h3><div class="pflags">${PREP.map((p,n)=>`<button data-pk="${k}" data-pn="${n}" aria-pressed="${prepOf(k)[n]}"><b>✓</b>${p}</button>`).join('')}</div></div>`).join('');}
+$('prepDays').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let on=b.getAttribute('aria-pressed')!=='true';setPrep(b.dataset.pk,+b.dataset.pn,on);renderPrep();if(on){buzz(8);pop(document.querySelector(`[data-pk="${b.dataset.pk}"][data-pn="${b.dataset.pn}"] b`));}});
+$('prepPrev').onclick=()=>{prepRef=addKey(prepRef,-7);renderPrep();};$('prepNext').onclick=()=>{prepRef=addKey(prepRef,7);renderPrep();};
+document.addEventListener('click',e=>{if(e.target.closest('[data-prep]'))openPrep();});
 function renderToday(){
  let k=selDay,t=todayKey(),work=isWork(k),body=$('todayBody');
  $('toToday').hidden=k===t;$('dDate').textContent=(k===t?'Сегодня, ':'')+fmtDay(k);
@@ -204,7 +226,7 @@ function renderToday(){
 $('toToday').onclick=()=>openDay(todayKey());
 $('todayBody').addEventListener('toggle',e=>{if(e.target.id==='routeList')renderToday.open=e.target.open;},true);
 $('todayBody').addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;let k=selDay;
- if(b.id==='goPrep'){show('prep');return;}
+ if(b.id==='goPrep'){openPrep();return;}
  if(b.dataset.k){let i=pin!==null?pin:currentStep(k),was=stepDone(dayRec(k),i),on=b.getAttribute('aria-pressed')!=='true';pin=i;setItem(k,b.dataset.k,on);renderToday();buzz(8);pop(document.querySelector(`[data-k="${b.dataset.k}"] b`));if(!was&&stepDone(dayRec(k),i)){toast('Шаг готов ✓');buzz([10,30,10]);$('stepCard').classList.add('win');}return;}
  if(b.id==='nextBtn'){pin=null;renderToday();return;}
  if(b.id==='laterBtn'){let i=pin!==null?pin:currentStep(k);postpone(k,i);pin=null;renderToday();toast('Шаг перенесён в конец');return;}
@@ -241,7 +263,7 @@ function renderSettings(){
 $('topicFields').addEventListener('input',e=>{let i=e.target.dataset.t;if(i===undefined)return;data.settings.topics[+i]=e.target.value.trim().slice(0,60);save();});
 $('anchor').addEventListener('change',e=>{let v=e.target.value;if(isDateKey(v)&&fromKey(v).getDay()===2){data.settings.anchor=v;save();toast('Старт цикла сохранён');}else{toast('Старт цикла — вторник');e.target.value=data.settings.anchor;}});
 
-function render(){if(screen==='settings')renderSettings();else if(screen==='results')renderResults();else if(screen==='today')renderToday();}
+function render(){if(screen==='settings')renderSettings();else if(screen==='results')renderResults();else if(screen==='today')renderToday();else if(screen==='prep')renderPrep();}
 // Вернулись в приложение на следующий день — «Сегодня» показывает новый день.
 let lastDay=todayKey();document.addEventListener('visibilitychange',()=>{if(!document.hidden){let now=todayKey();if(now!==lastDay){if(selDay===lastDay){selDay=now;pin=null;}lastDay=now;}render();}});
 show('today');if(loadNote)toast(loadNote);
