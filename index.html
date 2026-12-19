@@ -91,7 +91,8 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 .item .lbl{display:flex;flex:1;min-width:0}.lbl .lp{white-space:pre;flex:none}.lbl .tp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* M18: «Как сделать» у шага и редактор инструкции */
 .howtgl{background:none;color:var(--green);font-weight:650;font-size:14px;padding:0 2px;text-decoration:underline}
-.howbody{background:#f3eee4;border-radius:14px;padding:10px 12px;margin:2px 0 4px}.howtxt{white-space:pre-wrap;word-break:break-word;line-height:1.5;font-size:14px}.howempty{color:var(--muted);font-size:13px}
+.howbody{position:relative;background:#f3eee4;border-radius:14px;padding:12px 14px;margin:2px 0 4px}.howtxt{white-space:pre-wrap;word-break:break-word;line-height:1.5;font-size:17px;font-weight:600;color:var(--ink);padding-right:40px}
+.howmini{position:absolute;top:0;right:0;width:44px;background:none;color:var(--muted);font-size:15px;opacity:.75}.howempty{color:var(--muted);font-size:13px}
 .howbtn{background:#eae5da;color:var(--green);font-weight:650;padding:0 14px;margin-top:8px}
 .howed{padding:8px 0}.howed textarea{display:block;width:100%;min-height:110px;padding:10px;border:1px solid #e0d8c8;border-radius:12px;font-size:16px;background:var(--card);color:var(--ink);resize:vertical}
 .howed .split{justify-content:flex-end}.howed .split button{padding:0 16px;font-weight:650}.howed .sv{background:var(--green);color:#fff}.howed .cn{background:#eae5da;color:var(--ink)}
@@ -388,7 +389,7 @@ const fillTopic=(txt,k)=>txt.split('{тема}').join(dayTopic(k)||topicName(top
 let howEdit=null, howDraft='';
 function howEditorHTML(id){return `<div class="howed"><textarea maxlength="${HOWTO_MAX}" aria-label="Как сделать: ${esc(stepById(id).t)}" placeholder="Где и что делать">${esc(howDraft)}</textarea><p class="note-muted">{тема} подставится автоматически</p><div class="split"><button type="button" class="cn" data-hcancel>Отмена</button><button type="button" class="sv" data-hsave="${id}">Сохранить</button></div></div>`;}
 function howtoHTML(k,s){let txt=data.settings.howto[s.id]||'',open=prefs.howto;
- let inner=howEdit===s.id?howEditorHTML(s.id):txt?`<p class="howtxt" id="howText">${esc(fillTopic(txt,k))}</p><button class="howbtn" data-hedit="${s.id}">✎ Изменить</button>`:`<p class="howempty">Добавь, где и как это делать</p><button class="howbtn" data-hedit="${s.id}">Написать</button>`;
+ let inner=howEdit===s.id?howEditorHTML(s.id):txt?`<p class="howtxt" id="howText">${esc(fillTopic(txt,k))}</p><button class="howmini" data-hedit="${s.id}" aria-label="Изменить инструкцию" title="Изменить">✎</button>`:`<p class="howempty">Добавь, где и как это делать</p><button class="howbtn" data-hedit="${s.id}">Написать</button>`;
  return `<button class="howtgl" id="howToggle" aria-expanded="${open}">Как сделать ${open?'▴':'▾'}</button>${open?`<div class="howbody" id="howBody">${inner}</div>`:''}`;}
 function renderHowList(){$('howList').innerHTML=ROUTE.map((s,j)=>{let has=!!data.settings.howto[s.id];return `<li><button data-hedit="${s.id}"><span>${j+1}. ${esc(s.t)}</span><span>${has?'есть ✓':'нет'}</span></button>${howEdit===s.id?howEditorHTML(s.id):''}</li>`;}).join('');}
 function saveHowto(id,v){v=v.trim().slice(0,HOWTO_MAX);if(v)data.settings.howto[id]=v;else delete data.settings.howto[id];save();}
