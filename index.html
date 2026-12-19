@@ -206,7 +206,8 @@ function topicName(i){return data.settings.topics[i]||'Тема '+(i+1);}
 // ---------- данные ----------
 function emptyData(){return {v:2,settings:{anchor:ANCHOR,topics:Array(10).fill('')},days:{},prep:{},months:{},notes:{},fish:{},room:[],cycles:{}};}
 // Челлендж: нет раздела — пусто (данные до M17); есть, но неверный — ошибка, как у остальных разделов.
-function checkFish(f){let o={};if(f==null)return o;if(!isObj(f))throw Error('fish');for(const [k,v] of Object.entries(f)){if(!isDateKey(k)||(v!==FISH_NORMAL&&v!==FISH_LIGHT))throw Error('fish');o[k]=v;}return o;}
+// Рыбки — только с якоря цикла (приёмка M17): начисленные за дни до якоря молча убираются (повторная загрузка ничего не меняет).
+function checkFish(f,anchor){let o={};if(f==null)return o;if(!isObj(f))throw Error('fish');for(const [k,v] of Object.entries(f)){if(!isDateKey(k)||(v!==FISH_NORMAL&&v!==FISH_LIGHT))throw Error('fish');if(k>=anchor)o[k]=v;}return o;}
 function checkRoom(a){if(a==null)return [];if(!Array.isArray(a)||a.some(x=>!SHOP.some(it=>it.id===x)))throw Error('room');return [...new Set(a)];}
 function checkCycles(c){let o={};if(c==null)return o;if(!isObj(c))throw Error('cycles');for(const [k,v] of Object.entries(c)){if(!isDateKey(k)||!isObj(v)||!Number.isInteger(v.n)||v.n<0||v.n>10||!Number.isInteger(v.r)||v.r<-1||v.r>=OUTFITS.length)throw Error('cycle');o[k]={n:v.n,r:v.r};}return o;}
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
@@ -224,7 +225,7 @@ function validateV2(d){
   if(MODES.includes(v.mode))out.days[k].mode=v.mode;}
  if(!isObj(d.prep))throw Error('prep');
  for(const [k,v] of Object.entries(d.prep)){if(!isDateKey(k)||!Array.isArray(v)||v.length!==4||v.some(x=>typeof x!=='boolean'))throw Error('prep');out.prep[k]=[...v];}
- out.months=checkMonths(d.months);out.notes=checkNotes(d.notes);out.fish=checkFish(d.fish);out.room=checkRoom(d.room);out.cycles=checkCycles(d.cycles);return out;}
+ out.months=checkMonths(d.months);out.notes=checkNotes(d.notes);out.fish=checkFish(d.fish,s.anchor);out.room=checkRoom(d.room);out.cycles=checkCycles(d.cycles);return out;}
 function fromV1(v1){let d=emptyData();d.months={...v1.months};d.notes=v1.notes;return d;}
 // Резервная копия: v2 как есть, v1 — через миграцию. Ошибка — исключение, данные не трогаются.
 function parseBackup(text){let j=JSON.parse(text);return isObj(j)&&j.v===2?validateV2(j):fromV1(validateV1(j));}
@@ -420,7 +421,7 @@ const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100
 
 // ---------- челлендж: рыбки, карта цикла, комната котика (M17, SPEC §10) ----------
 // Рыбки: один раз за закрытый рабочий день (fish[дата]); не сгорают, «Начать заново» и снятие отметок их не трогают.
-function awardFish(k){if(data.fish[k]||!isWork(k)||!isClosed(k)||k>todayKey())return 0;let n=isLight(k)?FISH_LIGHT:FISH_NORMAL;data.fish[k]=n;save();return n;}
+function awardFish(k){if(data.fish[k]||k<data.settings.anchor||!isWork(k)||!isClosed(k)||k>todayKey())return 0;let n=isLight(k)?FISH_LIGHT:FISH_NORMAL;data.fish[k]=n;save();return n;}
 function syncFish(){let got=0;for(const k of Object.keys(data.days))got+=awardFish(k);return got;}
 // Баланс — один источник: начислено минус цены купленного.
 const fishEarned=()=>Object.values(data.fish).reduce((a,n)=>a+n,0);
