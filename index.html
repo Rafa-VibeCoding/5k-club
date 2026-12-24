@@ -27,7 +27,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 dialog{border:1px solid #e6decf;border-radius:20px;padding:22px;width:min(90vw,390px);background:var(--card);color:var(--ink)}dialog::backdrop{background:#173d3066}dialog input{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:17px;margin:14px 0}dialog button{padding:0 15px;background:var(--green);color:white}dialog button.secondary{background:#eae5da;color:var(--ink)}
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;background:#fffdf8f2;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:5}
-.tabs button{flex:1;max-width:190px;background:none;color:var(--muted);font-weight:650;font-size:14px}.tabs button[aria-current=page]{background:#eae5da;color:var(--green)}
+.tabs button{flex:1;max-width:190px;background:none;color:var(--muted);font-weight:650;font-size:14px}@media(max-width:480px){.tabs{gap:2px;padding-left:6px;padding-right:6px}.tabs button{font-size:12px;padding:0 1px;white-space:nowrap}}.tabs button[aria-current=page]{background:#eae5da;color:var(--green)}
 .dayhead{margin:2px 0 14px}.dayhead strong{display:block;font:22px Georgia,serif;color:var(--green)}.dayhead strong::first-letter{text-transform:uppercase}.dayhead span{display:block;font-size:13px;color:var(--muted);margin-top:4px}.dayhead .topic{color:var(--ink);font-size:16px;font-weight:650;margin-top:6px}
 .back{background:none;color:var(--muted);text-decoration:underline;font-size:13px;padding:0;min-height:32px}
 .step{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 8px 24px #173d300d}
@@ -97,6 +97,27 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 .howed{padding:8px 0}.howed textarea{display:block;width:100%;min-height:110px;padding:10px;border:1px solid #e0d8c8;border-radius:12px;font-size:16px;background:var(--card);color:var(--ink);resize:vertical}
 .howed .split{justify-content:flex-end}.howed .split button{padding:0 16px;font-weight:650}.howed .sv{background:var(--green);color:#fff}.howed .cn{background:#eae5da;color:var(--ink)}
 .placeholder{color:var(--muted);text-align:center;margin:40px 0;line-height:1.6}
+/* M20: «Мой день» */
+.lweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.lweek button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 0;min-height:64px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px}
+.lweek small{font-size:11px;color:var(--muted);text-transform:uppercase}.lweek b{font:19px Georgia,serif}.lweek i{width:7px;height:7px;border-radius:50%;background:#d6d1c4}
+.lweek i.win{background:#4c9a6a}.lweek i.loss{background:#c9584a}.lweek i.work{background:var(--gold)}
+.lweek .today{background:var(--green);border-color:var(--green);color:#fff5e4}.lweek .today small{color:#ddc28e}
+.lweek [aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--gold)}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 8px 24px #173d300d}
+.lcard .eyebrow{color:#8a6b34}.lcard.win .eyebrow{color:#2f6a4c}.lcard.loss .eyebrow{color:#8b3429}.lcard.win{border-color:#9cc3a8}
+.lcard h2{font:24px Georgia,serif;color:var(--green);margin:5px 0 3px}.lcard h2::first-letter{text-transform:uppercase}.lcard>p{font-size:14px;color:var(--muted)}
+.ltrail .road{height:5px;bottom:9px;background:linear-gradient(90deg,#d98f82 0 60%,#8fbf9f 60%)}
+.ltrail .fill{position:absolute;left:33px;bottom:9px;height:5px;border-radius:3px;background:var(--gold);transition:width .6s cubic-bezier(.3,.7,.3,1)}
+.ltrail .flag{position:absolute;left:calc(33px + .6*(100% - 66px));bottom:9px;width:2px;height:40px;background:var(--green)}
+.ltrail .flag::after{content:'';position:absolute;left:2px;top:0;border:7px solid transparent;border-left:12px solid var(--gold);border-right:0}
+.lends{position:relative;display:flex;justify-content:space-between;font-size:12px;margin-top:6px;color:#8b3429}.lends span:last-child{color:#2f6a4c}.lends .mid{position:absolute;left:calc(33px + .6*(100% - 66px));transform:translateX(-50%);color:var(--muted);white-space:nowrap}
+.lhead{display:flex;align-items:center;gap:8px;margin:22px 2px 8px}.lhead h2{flex:1;font:22px Georgia,serif;color:var(--green)}.lhead small{color:var(--muted)}
+.llist{display:grid;gap:7px}.lrow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--ink);text-align:left}
+.lrow>b{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:transparent;font-size:15px}.lrow .tx{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.lrow .nm{font-weight:650}.lrow time{color:#8a6b34;font-weight:700;margin-right:7px}.lrow small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.lrow .fire{flex:none;font-size:13px;color:#8a6b34;font-weight:700;white-space:nowrap}
+.lrow[aria-pressed=true]{background:#e4ebdf;border-color:#d3dfcd}.lrow[aria-pressed=true]>b{background:var(--gold);color:#fff}.lrow[aria-pressed=true] .nm{text-decoration:line-through;text-decoration-color:#77796e;color:#56635a}
+.lrow:disabled{cursor:default;opacity:.75}
 @keyframes pop{40%{transform:scale(1.22)}}.pop{animation:pop .35s ease}
 .confetti{position:fixed;top:-14px;width:8px;height:13px;border-radius:2px;z-index:6;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(106vh) rotate(760deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -106,7 +127,12 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 <main>
 <header class="top"><span class="brand" id="brand">The $5,000 Club</span><button class="gear" id="gear" aria-label="Настройки" aria-pressed="false">⚙</button></header>
 
-<section id="scrToday">
+<section id="scrLife">
+<div class="pnav"><button id="lifePrev" aria-label="Предыдущая неделя">‹</button><div><strong id="lifeLabel"></strong><button class="back" id="lifeNow" hidden>← к сегодня</button></div><button id="lifeNext" aria-label="Следующая неделя">›</button></div>
+<div class="lweek" id="lifeWeek"></div><div id="lifeBody"></div>
+</section>
+
+<section id="scrToday" hidden>
 <div class="dayhead"><button class="back" id="toToday" hidden>← к сегодня</button><strong id="dDate"></strong><span class="topic" id="dTopic"></span><span id="dWeek"></span></div>
 <div id="todayBody"></div>
 </section>
@@ -154,7 +180,7 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 </main>
 <div id="choice" class="choice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" hidden><div><span class="eyebrow" style="color:var(--gold)" id="choiceDate"></span><h2 id="choiceTitle">Какой сегодня день?</h2><p>Выбери один раз. Сменить можно в «Весь маршрут».</p>
 <div class="opts"><button data-mode="normal"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#cat-jump"/></svg><span><b>Нормальный день</b><small>11 шагов — весь маршрут</small></span></button><button data-mode="light"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#cat-plaid"/></svg><span><b>Лёгкий день</b><small>9 шагов — только главное</small></span></button></div></div></div>
-<nav class="tabs" aria-label="Разделы"><button data-tab="today" aria-current="page">Сегодня</button><button data-tab="week">Неделя</button><button data-tab="challenge">Челлендж</button><button data-tab="results">Итоги</button></nav>
+<nav class="tabs" aria-label="Разделы"><button data-tab="life" aria-current="page">Мой день</button><button data-tab="today">Работа</button><button data-tab="week">Неделя</button><button data-tab="challenge">Челлендж</button><button data-tab="results">Итоги</button></nav>
 <dialog id="editDialog"><h2 id="editTitle" style="font:24px Georgia,serif"></h2><form id="editForm"><input id="editValue" inputmode="decimal" required aria-label="Новое значение"><div class="split"><button type="button" class="secondary" id="cancel">Отмена</button><button>Сохранить</button></div></form></dialog>
 <dialog id="resetDialog" aria-labelledby="resetText"><h2 style="font:22px Georgia,serif">Начать день заново?</h2><p id="resetText" style="margin:10px 0 18px;line-height:1.5"></p><div class="split"><button type="button" id="resetYes" class="secondary">Да, заново</button><button type="button" id="resetNo" autofocus>Нет</button></div></dialog>
 <div id="toast" class="toast" hidden role="status"></div>
@@ -307,7 +333,7 @@ function lifeAdd(f){let id='a'+(data.life.items.reduce((a,x)=>Math.max(a,+x.id.s
  lifeFreeze();data.life.items.push(x);lifeSync();return id;}
 function lifeEdit(id,f){let i=data.life.items.findIndex(x=>x.id===id);if(i<0)return;let x=checkLifeItem({...data.life.items[i],...lifeFields(f)});lifeFreeze();data.life.items[i]=x;lifeSync();}
 // Удаление: действие с прошлыми днями остаётся в архиве (off), новое — убирается совсем.
-function lifeRemove(id){let x=lifeItem(id),t=lifeToday();if(!x)return;lifeFreeze();
+function lifeRemove(id){let x=lifeItem(id),t=lifeToday();if(!x||x.off!==null)return;lifeFreeze();
  x.off=t;lifeSync();if(!Object.values(data.life.days).some(r=>r.plan.includes(id))){data.life.items=data.life.items.filter(y=>y!==x);save();}}
 
 // ---------- общее ----------
@@ -351,11 +377,11 @@ function pop(el){if(!el||reduce)return;el.classList.remove('pop');void el.offset
 function confetti(){if(reduce)return;const c=['#b99a62','#e0c28c','#173d30','#e8b7c3','#9fc5ab'];for(let k=0;k<44;k++){let p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[k%5];p.style.animationDuration=1.3+Math.random()*1.3+'s';p.style.animationDelay=Math.random()*.3+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3200);}}
 
 // ---------- экраны ----------
-const SCREENS={today:'scrToday',week:'scrWeek',prep:'scrPrep',challenge:'scrChallenge',results:'scrResults',settings:'scrSettings'};
-let screen='today', prevScreen='today';
+const SCREENS={life:'scrLife',today:'scrToday',week:'scrWeek',prep:'scrPrep',challenge:'scrChallenge',results:'scrResults',settings:'scrSettings'};
+let screen='life', prevScreen='life';
 function show(s){if(s!==screen&&screen!=='settings')prevScreen=screen;howEdit=null;document.querySelectorAll('.howed').forEach(x=>x.remove());if(s!=='challenge'){cNews=null;shopAsk=null;}screen=s;for(const [k,id] of Object.entries(SCREENS))$(id).hidden=k!==s;$('gear').setAttribute('aria-pressed',s==='settings');document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.tab===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});render();scrollTo(0,0);}
 $('gear').onclick=()=>show(screen==='settings'?prevScreen:'settings');
-document.querySelector('.tabs').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab==='today')openDay(todayKey());else{if(b.dataset.tab==='week')cycleRef=null;show(b.dataset.tab);}});
+document.querySelector('.tabs').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab==='today')openDay(todayKey());else if(b.dataset.tab==='life')openLife(lifeToday());else{if(b.dataset.tab==='week')cycleRef=null;show(b.dataset.tab);}});
 
 // ---------- маршрут дня ----------
 // Запись дня: {done:[ключи пунктов], later:[id шагов в порядке «Позже»], closed: конфетти уже было}.
@@ -493,6 +519,37 @@ $('todayBody').addEventListener('click',e=>{let b=e.target.closest('button');if(
  if(b.id==='laterBtn'){let i=pin!==null?pin:currentStep(k);postpone(k,i);pin=null;renderToday();toast('Шаг перенесён в конец');return;}
  if(b.dataset.open!==undefined){pin=+b.dataset.open;renderToday.open=false;renderToday();scrollTo(0,0);}});
 
+// ---------- «Мой день»: экран (SPEC §12, M20) ----------
+let lifeSel=lifeToday(),lifeFx=null,lifeCat=null;
+function openLife(k){lifeSel=k;lifeCat=null;show('life');}
+const LIFE_RU={win:'день выигран',loss:'день проигран',work:'в процессе',none:'без отметок',future:'впереди'};
+const lifeMonday=k=>addKey(k,-weekIdx(k));
+function renderLifeWeek(){let t=lifeToday(),mon=lifeMonday(lifeSel),ds=[...Array(7)].map((_,n)=>addKey(mon,n)),f=k=>fromKey(k).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+ $('lifeLabel').textContent=f(ds[0])+' — '+f(ds[6]);$('lifeNow').hidden=lifeSel===t;
+ $('lifeWeek').innerHTML=ds.map(k=>{let s=lifeStatus(k).s;return `<button data-lday="${k}" class="${k===t?'today':''}" aria-pressed="${k===lifeSel}" aria-label="${fmtDay(k)}, ${LIFE_RU[s]}"><small>${fromKey(k).toLocaleDateString('ru-RU',{weekday:'short'})}</small><b>${fromKey(k).getDate()}</b><i class="${s}"></i></button>`;}).join('');}
+function lifeTrail(k,s){let f=s.m?s.n/s.m:0,mood=s.n?catMood(s.n,s.m):'sleep',pv=lifeCat,from=pv&&pv.k===k?pv.f:f;lifeCat={k,f,from};
+ return `<div class="trail ltrail day" id="lifeTrail" data-f="${f.toFixed(4)}" data-mood="${mood}"><i class="sky day"></i><div class="ground"></div><div class="road"></div><i class="fill" style="width:calc(${from.toFixed(4)} * (100% - 66px))"></i><i class="flag"></i><button class="cat" id="lifeCat" style="left:${catLeft(from)}" aria-label="Котик ${MOOD_RU[mood]}"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#cat-${mood}"/></svg></button></div><div class="lends"><span>проигран</span><span class="mid">порог ${LIFE_WIN} %</span><span>выигран</span></div>`;}
+function lifeRow(x,k,must){let on=lifeDone(k,x.id),n=lifeStreak(x,k);
+ return `<button class="lrow" data-l="${x.id}" data-in="${must?'must':'all'}" aria-pressed="${on}"${k>lifeToday()?' disabled':''}><b>✓</b><span class="tx">${x.time&&!must?`<time>${x.time}</time>`:''}<span class="nm">${esc(x.t)}</span>${x.why&&!must?`<small>${esc(x.why)}</small>`:''}${x.when&&!must?`<small>${esc(x.when)}</small>`:''}</span><span class="fire" aria-label="серия ${n}">🔥 ${n}</span></button>`;}
+function renderLife(){let k=lifeSel,s=lifeStatus(k),p=lifePlan(k),must=p.filter(x=>x.must);renderLifeWeek();
+ $('lifeBody').innerHTML=`<article class="lcard ${s.s}" id="lifeCard"><span class="eyebrow">${LIFE_RU[s.s].toUpperCase()}</span><h2>${fmtDay(k)}</h2><p>${s.m?'Выполнено '+s.n+' из '+s.m:'Действий на этот день нет'}</p>${lifeTrail(k,s)}</article>`
+  +(p.length?`<div class="lhead"><h2>Действия дня</h2><small>${s.m}</small></div><div class="llist">${p.map(x=>lifeRow(x,k,false)).join('')}</div>`:`<p class="placeholder">Собери свой идеальный день</p>`)
+  +(must.length?`<div class="lhead"><h2>Безоговорочные</h2><small>${must.filter(x=>lifeDone(k,x.id)).length} из ${must.length}</small></div><div class="llist" id="lifeMust">${must.map(x=>lifeRow(x,k,true)).join('')}</div>`:'');
+ lifeCatApply();}
+function lifeCatApply(){let c=$('lifeCat'),s=lifeCat;if(s.from!==s.f){void c.offsetWidth;c.style.left=catLeft(s.f);document.querySelector('#lifeTrail .fill').style.width=`calc(${s.f.toFixed(4)} * (100% - 66px))`;}
+ if(lifeFx){c.classList.add(lifeFx);lifeFx=null;}}
+$('lifeWeek').addEventListener('click',e=>{let b=e.target.closest('[data-lday]');if(!b)return;lifeSel=b.dataset.lday;lifeCat=null;renderLife();});
+for(const [id,n] of [['lifePrev',-7],['lifeNext',7]])$(id).onclick=()=>{lifeSel=addKey(lifeSel,n);lifeCat=null;renderLife();};
+$('lifeNow').onclick=()=>openLife(lifeToday());
+$('lifeBody').addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.id==='lifeCat'){b.classList.remove('hop','back','purr');void b.offsetWidth;b.classList.add('purr');buzz(6);return;}
+ if(b.dataset.l){lifeRoll();let k=lifeSel,id=b.dataset.l,inn=b.dataset.in,on=!lifeDone(k,id);if(!lifeMark(k,id,on)){renderLife();return;}let n=Math.min(26,lifeStatus(k).n);
+  if(on)snd.check(n);else snd.undo(n+1);buzz(8);lifeFx=on?'hop':'back';renderLife();let r=document.querySelector(`[data-l="${id}"][data-in="${inn}"]`);if(r){r.focus({preventScroll:true});if(on)pop(r.querySelector('b'));}}});
+// Новый день в 05:00 — и при возврате в приложение, и если экран не закрывали.
+let lifeLast=lifeToday();
+function lifeRoll(){let t=lifeToday();if(t===lifeLast)return false;if(lifeSel===lifeLast){lifeSel=t;lifeCat=null;}lifeLast=t;return true;}
+setInterval(()=>{if(lifeRoll()&&screen==='life')renderLife();},30000);
+
 // ---------- неделя: 14 дней цикла ----------
 // Статус дня — только из отметок: долга нет, пропущенный день не влияет на следующий.
 function dayStatus(k){if(!isWork(k))return {s:'выходной',c:'off'};let r=dayRec(k),n=stepsDone(k);if(isClosed(k))return {s:isLight(k)?'закрыт · лёгкий':'закрыт',c:'closed'};if(r.done.length)return {s:'в работе '+n+' из '+routeOf(r).length,c:'work'};return k<todayKey()?{s:'пропущен',c:'missed'}:{s:'не начат',c:''};}
@@ -599,7 +656,7 @@ $('scrChallenge').addEventListener('click',e=>{let cat=!!e.target.closest('#room
 // ---------- итоги: доход, дела, копия ----------
 function monthWorkDays(){let t=todayKey(),k=t.slice(0,8)+'01',total=0,before=0;for(;k.slice(0,7)===t.slice(0,7);k=addKey(k,1)){if(!isWork(k))continue;total++;if(k<t)before++;}return {total,before,left:total-before};}
 function paceText(m){if(m>=GOAL)return '';let w=monthWorkDays();if(!w.total)return '';let diff=m-Math.round(GOAL*w.before/w.total),s=diff>=0?'По плану ♡'+(diff>0?' · впереди на '+usd(diff):''):'Ниже плана на '+usd(-diff);return w.left?s+' · нужно ≈ '+usd(Math.ceil((GOAL-m)/w.left))+' в рабочий день':s;}
-function backupDue(){let has=Object.values(data.months).some(n=>n>0)||Object.keys(data.days).length||Object.values(data.notes).some(l=>l.length);if(!has)return false;let last=localStorage.getItem(KEY+'.lastExport');return !last||!isDateKey(last)||dayNum(todayKey())-dayNum(last)>14;}
+function backupDue(){let has=Object.values(data.months).some(n=>n>0)||Object.keys(data.days).length||Object.values(data.notes).some(l=>l.length)||data.life.items.length;if(!has)return false;let last=localStorage.getItem(KEY+'.lastExport');return !last||!isDateKey(last)||dayNum(todayKey())-dayNum(last)>14;}
 function renderResults(){let m=data.months[monthKey()]||0;$('monthLabel').textContent=new Date().toLocaleDateString('ru-RU',{month:'long',year:'numeric'}).toUpperCase();$('money').textContent=usd(m);$('moneybar').style.width=Math.min(100,m/GOAL*100)+'%';$('moneypercent').textContent=num(Math.round(m/GOAL*1000)/10)+'% от $5 000';$('moneyremaining').textContent=m>=GOAL?'Цель достигнута ♡':'Осталось '+usd(GOAL-m);$('pace').textContent=paceText(m);try{$('backup').hidden=!backupDue();}catch(e){}let st=monthStats();$('stClosed').textContent=st.closed+' из '+st.work;$('stClosedSub').textContent='рабочих дней закрыто в этом месяце'+(st.closed?': '+(st.closed-st.light)+' '+plural(st.closed-st.light,'нормальный','нормальных','нормальных')+' + '+st.light+' '+plural(st.light,'лёгкий','лёгких','лёгких'):'');$('stAvg').textContent=st.avg+'%';renderNotes();}
 function renderNotes(){let list=data.notes[todayKey()]||[],done=list.filter(n=>n.d).length;$('noteCount').textContent=list.length?done+' из '+list.length:'';$('notes').innerHTML=list.length?list.map((n,j)=>`<li class="note${n.d?' done':''}"><button class="check" data-n="${j}" aria-pressed="${n.d}" aria-label="Отметить">✓</button><span>${esc(n.t)}</span><button class="del" data-del="${j}" aria-label="Удалить">×</button></li>`).join(''):'<li class="notesEmpty">Пока пусто — запиши, что нужно сделать</li>';}
 function animateMoney(a,b){pop($('money'));if(reduce)return;let t0=performance.now();(function step(t){let p=Math.min(1,(t-t0)/650),e=1-Math.pow(1-p,3);$('money').textContent=usd(p<1?Math.round(a+(b-a)*e):b);if(p<1)requestAnimationFrame(step);})(t0);}
@@ -629,10 +686,10 @@ $('prefFlags').addEventListener('click',e=>{let b=e.target.closest('[data-pref]'
 $('topicFields').addEventListener('input',e=>{let i=e.target.dataset.t;if(i===undefined)return;data.settings.topics[+i]=e.target.value.trim().slice(0,60);save();});
 $('anchor').addEventListener('change',e=>{let v=e.target.value;if(isDateKey(v)&&fromKey(v).getDay()===2){data.settings.anchor=v;save();toast('Старт цикла сохранён');}else{toast('Старт цикла — вторник');e.target.value=data.settings.anchor;}});
 
-function render(){if(screen!=='today')setChoice(false);if(screen==='challenge')renderChallenge();else if(screen==='settings')renderSettings();else if(screen==='results')renderResults();else if(screen==='today')renderToday();else if(screen==='prep')renderPrep();else if(screen==='week')renderWeek();}
+function render(){if(screen!=='today')setChoice(false);if(screen==='life')renderLife();else if(screen==='challenge')renderChallenge();else if(screen==='settings')renderSettings();else if(screen==='results')renderResults();else if(screen==='today')renderToday();else if(screen==='prep')renderPrep();else if(screen==='week')renderWeek();}
 // Вернулись в приложение на следующий день — «Сегодня» показывает новый день.
-let lastDay=todayKey();document.addEventListener('visibilitychange',()=>{if(!document.hidden){let now=todayKey();if(now!==lastDay){if(selDay===lastDay){selDay=now;pin=null;}lastDay=now;}render();}});
-show('today');if(loadNote)toast(loadNote);
+let lastDay=todayKey();document.addEventListener('visibilitychange',()=>{if(!document.hidden){let now=todayKey();if(now!==lastDay){if(selDay===lastDay){selDay=now;pin=null;}lastDay=now;}lifeRoll();render();}});
+show('life');if(loadNote)toast(loadNote);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
