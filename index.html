@@ -217,7 +217,7 @@ function topicName(i){return data.settings.topics[i]||'Тема '+(i+1);}
 function dayTopic(k){let i=topicIdx(k);return i>=0?data.settings.topics[i]:'';}
 
 // ---------- данные ----------
-function emptyData(){return {v:2,settings:{anchor:ANCHOR,topics:Array(10).fill(''),howto:{}},days:{},prep:{},months:{},notes:{},fish:{},room:[],cycles:{}};}
+function emptyData(){return {v:2,settings:{anchor:ANCHOR,topics:Array(10).fill(''),howto:{}},days:{},prep:{},months:{},notes:{},fish:{},room:[],cycles:{},life:{items:[],days:{}}};}
 // Челлендж: нет раздела — пусто (данные до M17); есть, но неверный — ошибка, как у остальных разделов.
 // Рыбки — только со старта челленджа FISH_START (приёмка M17; дата фиксирована, смена якоря в ⚙ рыбки не сжигает).
 // Начисленные раньше (тестовые отметки) молча убираются; повторная загрузка ничего не меняет.
@@ -232,6 +232,24 @@ function checkHowto(h){let o={};if(h==null)return o;if(!isObj(h))throw Error('ho
 function checkMonths(m){let out={};if(!isObj(m))throw Error('months');for(const [k,v] of Object.entries(m)){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(k)||typeof v!=='number'||!Number.isFinite(v)||v<0)throw Error('month');out[k]=v;}return out;}
 function checkNotes(n){let out={};if(n==null)return out;if(!isObj(n))throw Error('notes');for(const [k,v] of Object.entries(n)){if(!isDateKey(k)||!Array.isArray(v)||v.some(x=>!isObj(x)||typeof x.t!=='string'||!x.t||x.t.length>200||typeof x.d!=='boolean'))throw Error('note');out[k]=v.map(x=>({t:x.t,d:x.d}));}return out;}
 function validateV1(d){if(!isObj(d)||!isObj(d.months)||(d.weeks!=null&&!isObj(d.weeks))||(d.days!=null&&!isObj(d.days)))throw Error('v1');return {months:checkMonths(d.months),notes:checkNotes(d.notes)};}
+// «Мой день» (SPEC §12, M19). Нет раздела — пусто (данные до M19); неверный — ошибка, как у остальных.
+// Отметки и планы с неизвестным id отбрасываются.
+const LIFE_WIN=60,LIFE_T=120,LIFE_TXT=160,LIFE_FX=['win','full'];
+const isTime=x=>typeof x==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+function checkLifeItem(x){
+ if(!isObj(x)||typeof x.id!=='string'||!/^a\d{1,9}$/.test(x.id)||typeof x.t!=='string'||!x.t.trim()||x.t.length>LIFE_T
+  ||[x.why,x.when].some(v=>typeof v!=='string'||v.length>LIFE_TXT)||(x.time!==''&&!isTime(x.time))
+  ||!Array.isArray(x.days)||x.days.length!==7||x.days.some(v=>typeof v!=='boolean')||!x.days.includes(true)
+  ||typeof x.must!=='boolean'||!isDateKey(x.from)||(x.off!==null&&!isDateKey(x.off)))throw Error('life item');
+ return {id:x.id,t:x.t,why:x.why,when:x.when,time:x.time,days:[...x.days],must:x.must,from:x.from,off:x.off};}
+function checkLife(l){let out={items:[],days:{}};if(l==null)return out;
+ if(!isObj(l)||!Array.isArray(l.items)||!isObj(l.days))throw Error('life');
+ out.items=l.items.map(checkLifeItem);let ids=new Set(out.items.map(x=>x.id));if(ids.size!==out.items.length)throw Error('life id');
+ for(const [k,v] of Object.entries(l.days)){
+  if(!isDateKey(k)||!isObj(v)||[v.plan,v.done,v.fx].some(a=>!Array.isArray(a)||a.some(x=>typeof x!=='string')))throw Error('life day');
+  let plan=uniq(v.plan).filter(x=>ids.has(x));
+  out.days[k]={plan,done:uniq(v.done).filter(x=>plan.includes(x)),fx:uniq(v.fx).filter(x=>LIFE_FX.includes(x))};}
+ return out;}
 function validateV2(d){
  if(!isObj(d)||d.v!==2||!isObj(d.settings))throw Error('v2');
  let s=d.settings;if(!isDateKey(s.anchor)||!Array.isArray(s.topics)||s.topics.length!==10||s.topics.some(t=>typeof t!=='string'||t.length>60))throw Error('settings');
@@ -243,7 +261,7 @@ function validateV2(d){
   if(MODES.includes(v.mode))out.days[k].mode=v.mode;}
  if(!isObj(d.prep))throw Error('prep');
  for(const [k,v] of Object.entries(d.prep)){if(!isDateKey(k)||!Array.isArray(v)||v.length!==4||v.some(x=>typeof x!=='boolean'))throw Error('prep');out.prep[k]=[...v];}
- out.months=checkMonths(d.months);out.notes=checkNotes(d.notes);out.fish=checkFish(d.fish);out.room=checkRoom(d.room);out.cycles=checkCycles(d.cycles);return out;}
+ out.months=checkMonths(d.months);out.notes=checkNotes(d.notes);out.fish=checkFish(d.fish);out.room=checkRoom(d.room);out.cycles=checkCycles(d.cycles);out.life=checkLife(d.life);return out;}
 function fromV1(v1){let d=emptyData();d.months={...v1.months};d.notes=v1.notes;return d;}
 // Резервная копия: v2 как есть, v1 — через миграцию. Ошибка — исключение, данные не трогаются.
 function parseBackup(text){let j=JSON.parse(text);return isObj(j)&&j.v===2?validateV2(j):fromV1(validateV1(j));}
@@ -259,6 +277,38 @@ function load(){
  try{let le=localStorage.getItem(KEY1+'.lastExport');if(le&&!localStorage.getItem(KEY+'.lastExport'))localStorage.setItem(KEY+'.lastExport',le);}catch(e){}
  data=d;save();return d;}
 data=load();
+
+// ---------- «Мой день»: расчёты (SPEC §12) ----------
+// День меняется в 05:00: отбой в 2:00 — ещё прошедший день. Рабочий маршрут живёт по todayKey().
+function lifeToday(){let d=new Date(),k=dateKey(d);return d.getHours()<5?addKey(k,-1):k;}
+const lifeItem=id=>data.life.items.find(x=>x.id===id);
+const weekIdx=k=>(fromKey(k).getDay()+6)%7;
+const lifeSched=(x,k)=>x.from<=k&&(x.off===null||k<x.off)&&x.days[weekIdx(k)];
+// План прошлого дня берётся из записи, сегодняшнего и будущего — всегда из текущих действий.
+function lifeInPlan(x,k){let r=k<lifeToday()&&data.life.days[k];return r?r.plan.includes(x.id):lifeSched(x,k);}
+const lifePlan=k=>data.life.items.filter(x=>lifeInPlan(x,k));
+const lifeDone=(k,id)=>!!data.life.days[k]&&data.life.days[k].done.includes(id);
+// s: win — выигран, loss — проигран, work — в процессе, none — без отметок или без действий, future.
+function lifeStatus(k){let p=lifePlan(k),m=p.length,n=p.filter(x=>lifeDone(k,x.id)).length,t=lifeToday(),
+ s=k>t?'future':!m?'none':n*100>=LIFE_WIN*m?'win':k===t?'work':n?'loss':'none';return {n,m,s};}
+// Серия на день k: дни не по расписанию пропускаются, незавершённое сегодня не рвёт.
+function lifeStreak(x,k){let n=0,t=lifeToday();for(let d=k;d>=x.from;d=addKey(d,-1)){if(!lifeInPlan(x,d))continue;if(lifeDone(d,x.id))n++;else if(d!==t)break;}return n;}
+function lifeMark(k,id,on){let t=lifeToday(),plan=lifePlan(k).map(x=>x.id);if(k>t||!plan.includes(id))return false;
+ let r=data.life.days[k]||(data.life.days[k]={plan,done:[],fx:[]});r.plan=plan;r.done=r.done.filter(x=>x!==id&&plan.includes(x));if(on)r.done.push(id);save();return true;}
+// Перед правкой действий: прошлые дни без записи получают план, чтобы правка не меняла их серии.
+const LIFE_BACK=400;
+function lifeFreeze(){let t=lifeToday(),from=data.life.items.reduce((a,x)=>x.from<a?x.from:a,t),min=addKey(t,-LIFE_BACK);
+ for(let k=from<min?min:from;k<t;k=addKey(k,1))if(!data.life.days[k])data.life.days[k]={plan:lifePlan(k).map(x=>x.id),done:[],fx:[]};}
+// После правки: запись сегодняшнего дня — по новому плану.
+function lifeSync(){let t=lifeToday(),r=data.life.days[t];if(r){r.plan=lifePlan(t).map(x=>x.id);r.done=r.done.filter(x=>r.plan.includes(x));}save();}
+const lifeFields=f=>({t:f.t.trim(),why:f.why.trim(),when:f.when.trim(),time:f.time,days:[...f.days],must:f.must});
+// f — поля формы {t,why,when,time,days,must}; неверные — исключение, данные не тронуты.
+function lifeAdd(f){let id='a'+(data.life.items.reduce((a,x)=>Math.max(a,+x.id.slice(1)),0)+1),x=checkLifeItem({id,...lifeFields(f),from:lifeToday(),off:null});
+ lifeFreeze();data.life.items.push(x);lifeSync();return id;}
+function lifeEdit(id,f){let i=data.life.items.findIndex(x=>x.id===id);if(i<0)return;let x=checkLifeItem({...data.life.items[i],...lifeFields(f)});lifeFreeze();data.life.items[i]=x;lifeSync();}
+// Удаление: действие с прошлыми днями остаётся в архиве (off), новое — убирается совсем.
+function lifeRemove(id){let x=lifeItem(id),t=lifeToday();if(!x)return;lifeFreeze();
+ x.off=t;lifeSync();if(!Object.values(data.life.days).some(r=>r.plan.includes(id))){data.life.items=data.life.items.filter(y=>y!==x);save();}}
 
 // ---------- общее ----------
 const num=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2}), usd=n=>'$'+num(n), r2=n=>Math.round(n*100)/100;
