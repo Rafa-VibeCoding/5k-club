@@ -118,6 +118,17 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 .lrow .nm{font-weight:650}.lrow time{color:#8a6b34;font-weight:700;margin-right:7px}.lrow small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.lrow .fire{flex:none;font-size:13px;color:#8a6b34;font-weight:700;white-space:nowrap}
 .lrow[aria-pressed=true]{background:#e4ebdf;border-color:#d3dfcd}.lrow[aria-pressed=true]>b{background:var(--gold);color:#fff}.lrow[aria-pressed=true] .nm{text-decoration:line-through;text-decoration-color:#77796e;color:#56635a}
 .lrow:disabled{cursor:default;opacity:.75}
+/* M21: правка действий */
+.lbtns{display:flex;gap:6px}.lbtns button{width:44px;background:#eae5da;color:var(--green);font-size:19px}.lbtns [aria-pressed=true]{background:var(--green);color:#fff5e4}
+.led{padding:0 4px 0 0;gap:2px}.led button{background:none;color:var(--green);min-height:58px}.led .tx{padding:9px 12px;text-align:left;color:var(--ink)}.led .mv{width:44px;flex:none;font-size:18px}.led .mv:disabled{opacity:.25}
+.lempty{text-align:center}.lempty .placeholder{margin:28px 0 14px}.lempty button,.lbulkbtn{background:var(--green);color:#fff5e4;font-weight:700;width:100%;margin-top:8px}.lempty button+button,.lbulkbtn{background:#eae5da;color:var(--green)}
+dialog.sheet{width:100%;max-width:600px;margin:auto auto 0;border-radius:24px 24px 0 0;border-bottom:0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
+.sheet .lhead{margin:0 0 8px}.sheet .lhead button{width:44px;padding:0;background:#eae5da;color:var(--ink)}
+.sheet label{display:block;font-size:13px;color:var(--muted);margin-top:10px}.sheet input,.sheet textarea{display:block;width:100%;margin:4px 0 0;padding:12px;border:1px solid #d8d0c0;border-radius:12px;font-size:16px;background:#fff;color:var(--ink);min-height:48px}.sheet textarea{min-height:170px;resize:vertical;line-height:1.5}
+.ldays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:4px}.ldays button{padding:0;background:#eae5da;color:var(--muted);font-size:14px}.ldays [aria-pressed=true]{background:var(--green);color:#fff5e4}
+.sheet .sw{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;color:var(--ink);padding:0 2px;margin:10px 0;text-align:left}.sw i{width:50px;height:30px;border-radius:15px;background:#d6d1c4;position:relative;flex:none;transition:background-color .2s}.sw i::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}.sw[aria-pressed=true] i{background:var(--green)}.sw[aria-pressed=true] i::after{transform:translateX(20px)}
+.sheet .sv{width:100%;font-weight:700;min-height:50px}.sheet .sv:disabled{background:#c9cdc5}.sheet .rm{width:100%;background:none;color:#8b3429;margin-top:6px}
+.lprev{list-style:none;padding:0;margin:10px 0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}.lprev .bad{color:#8b3429;font-weight:650}.lprev time{color:#8a6b34;font-weight:700;margin-right:6px}
 @keyframes pop{40%{transform:scale(1.22)}}.pop{animation:pop .35s ease}
 .confetti{position:fixed;top:-14px;width:8px;height:13px;border-radius:2px;z-index:6;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(106vh) rotate(760deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -182,6 +193,13 @@ details.route{margin-top:14px}details.route summary{cursor:pointer;color:var(--g
 <div class="opts"><button data-mode="normal"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#cat-jump"/></svg><span><b>Нормальный день</b><small>11 шагов — весь маршрут</small></span></button><button data-mode="light"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#cat-plaid"/></svg><span><b>Лёгкий день</b><small>9 шагов — только главное</small></span></button></div></div></div>
 <nav class="tabs" aria-label="Разделы"><button data-tab="life" aria-current="page">Мой день</button><button data-tab="today">Работа</button><button data-tab="week">Неделя</button><button data-tab="challenge">Челлендж</button><button data-tab="results">Итоги</button></nav>
 <dialog id="editDialog"><h2 id="editTitle" style="font:24px Georgia,serif"></h2><form id="editForm"><input id="editValue" inputmode="decimal" required aria-label="Новое значение"><div class="split"><button type="button" class="secondary" id="cancel">Отмена</button><button>Сохранить</button></div></form></dialog>
+<dialog id="lifeDialog" class="sheet" aria-labelledby="lfTitle"><form id="lifeForm"><div class="lhead"><h2 id="lfTitle"></h2><button type="button" id="lfClose" aria-label="Закрыть">✕</button></div>
+<label for="lfT">Что сделаешь?</label><input id="lfT" maxlength="120" autocomplete="off"><label for="lfWhy">Ради какой цели?</label><input id="lfWhy" maxlength="160" autocomplete="off">
+<label id="lfDaysL">Дни недели</label><div class="ldays" id="lfDays" role="group" aria-labelledby="lfDaysL"></div>
+<label for="lfTime">Время (необязательно)</label><input type="time" id="lfTime"><label for="lfWhen">Когда …, я … (необязательно)</label><input id="lfWhen" maxlength="160" autocomplete="off">
+<button type="button" class="sw" id="lfMust" aria-pressed="false">Безоговорочное действие<i></i></button><button class="sv" id="lfSave">Сохранить</button><button type="button" class="rm" id="lfDel">Удалить действие</button></form></dialog>
+<dialog id="lifeBulk" class="sheet" aria-labelledby="lbTitle"><div class="lhead"><h2 id="lbTitle">Вставить списком</h2><button type="button" id="lbClose" aria-label="Закрыть">✕</button></div>
+<label for="lbText">Одно действие на строку. Со временем — «11:00 | действие»</label><textarea id="lbText"></textarea><ul class="lprev" id="lbPrev"></ul><button type="button" class="sv" id="lbAdd" disabled>Добавить</button></dialog>
 <dialog id="resetDialog" aria-labelledby="resetText"><h2 style="font:22px Georgia,serif">Начать день заново?</h2><p id="resetText" style="margin:10px 0 18px;line-height:1.5"></p><div class="split"><button type="button" id="resetYes" class="secondary">Да, заново</button><button type="button" id="resetNo" autofocus>Нет</button></div></dialog>
 <div id="toast" class="toast" hidden role="status"></div>
 <script>
@@ -330,7 +348,18 @@ function lifeSync(){let t=lifeToday(),r=data.life.days[t];if(r){r.plan=lifePlan(
 const lifeFields=f=>({t:f.t.trim(),why:f.why.trim(),when:f.when.trim(),time:f.time,days:[...f.days],must:f.must});
 // f — поля формы {t,why,when,time,days,must}; неверные — исключение, данные не тронуты.
 function lifeAdd(f){let id='a'+(data.life.items.reduce((a,x)=>Math.max(a,+x.id.slice(1)),0)+1),x=checkLifeItem({id,...lifeFields(f),from:lifeToday(),off:null});
- lifeFreeze();data.life.items.push(x);lifeSync();return id;}
+ lifeFreeze();let L=data.life.items,i=x.time?L.findIndex(y=>y.off===null&&y.time&&lifeMin(y.time)>lifeMin(x.time)):-1;L.splice(i<0?L.length:i,0,x);lifeSync();return id;}
+// Минуты от начала дня в 05:00: 02:00 — позже, чем 17:30.
+const lifeMin=t=>{let [h,m]=t.split(':').map(Number);return (h<5?h+24:h)*60+m;};
+const lifeActive=()=>data.life.items.filter(x=>x.off===null);
+function lifeMove(id,d){let L=data.life.items,a=lifeActive(),i=a.findIndex(x=>x.id===id),o=a[i+d];if(i<0||!o)return;let p=L.indexOf(a[i]),q=L.indexOf(o);[L[p],L[q]]=[L[q],L[p]];lifeSync();}
+// Список текстом: строка — «текст» или «ЧЧ:ММ | текст»; маркеры списка из «Заметок» убираются.
+function lifeParse(text){return text.split(/\r?\n/).map(l=>l.trim().replace(/^(?:[-•◦*]\s+)?(?:\[[ xX]?\]\s*)?/,'')).filter(Boolean).map(l=>{let i=l.indexOf('|'),time='',t=l;
+ if(i>=0){time=l.slice(0,i).trim();t=l.slice(i+1).trim();if(/^\d:/.test(time))time='0'+time;if(!isTime(time))return {l,err:'время не понято'};}
+ return !t?{l,err:'нет текста'}:t.length>LIFE_T?{l,err:'длиннее '+LIFE_T+' символов'}:{time,t};});}
+// Всё или ничего; порядок строк сохраняется, новые — в конец.
+function lifeAddMany(rows){if(!rows.length||rows.some(r=>r.err))return 0;let n=data.life.items.reduce((a,x)=>Math.max(a,+x.id.slice(1)),0),from=lifeToday(),
+ xs=rows.map(r=>checkLifeItem({id:'a'+(++n),t:r.t,why:'',when:'',time:r.time,days:Array(7).fill(true),must:false,from,off:null}));lifeFreeze();data.life.items.push(...xs);lifeSync();return xs.length;}
 function lifeEdit(id,f){let i=data.life.items.findIndex(x=>x.id===id);if(i<0)return;let x=checkLifeItem({...data.life.items[i],...lifeFields(f)});lifeFreeze();data.life.items[i]=x;lifeSync();}
 // Удаление: действие с прошлыми днями остаётся в архиве (off), новое — убирается совсем.
 function lifeRemove(id){let x=lifeItem(id),t=lifeToday();if(!x||x.off!==null)return;lifeFreeze();
@@ -521,7 +550,7 @@ $('todayBody').addEventListener('click',e=>{let b=e.target.closest('button');if(
 
 // ---------- «Мой день»: экран (SPEC §12, M20) ----------
 let lifeSel=lifeToday(),lifeFx=null,lifeCat=null;
-function openLife(k){lifeSel=k;lifeCat=null;show('life');}
+function openLife(k){lifeEditing=false;lifeSel=k;lifeCat=null;show('life');}
 const LIFE_RU={win:'день выигран',loss:'день проигран',work:'в процессе',none:'без отметок',future:'впереди'};
 const lifeMonday=k=>addKey(k,-weekIdx(k));
 function renderLifeWeek(){let t=lifeToday(),mon=lifeMonday(lifeSel),ds=[...Array(7)].map((_,n)=>addKey(mon,n)),f=k=>fromKey(k).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
@@ -531,10 +560,17 @@ function lifeTrail(k,s){let f=s.m?s.n/s.m:0,mood=s.n?catMood(s.n,s.m):'sleep',pv
  return `<div class="trail ltrail day" id="lifeTrail" data-f="${f.toFixed(4)}" data-mood="${mood}"><i class="sky day"></i><div class="ground"></div><div class="road"></div><i class="fill" style="width:calc(${from.toFixed(4)} * (100% - 66px))"></i><i class="flag"></i><button class="cat" id="lifeCat" style="left:${catLeft(from)}" aria-label="Котик ${MOOD_RU[mood]}"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#cat-${mood}"/></svg></button></div><div class="lends"><span>проигран</span><span class="mid">порог ${LIFE_WIN} %</span><span>выигран</span></div>`;}
 function lifeRow(x,k,must){let on=lifeDone(k,x.id),n=lifeStreak(x,k);
  return `<button class="lrow" data-l="${x.id}" data-in="${must?'must':'all'}" aria-pressed="${on}"${k>lifeToday()?' disabled':''}><b>✓</b><span class="tx">${x.time&&!must?`<time>${x.time}</time>`:''}<span class="nm">${esc(x.t)}</span>${x.why&&!must?`<small>${esc(x.why)}</small>`:''}${x.when&&!must?`<small>${esc(x.when)}</small>`:''}</span><span class="fire" aria-label="серия ${n}">🔥 ${n}</span></button>`;}
-function renderLife(){let k=lifeSel,s=lifeStatus(k),p=lifePlan(k),must=p.filter(x=>x.must);renderLifeWeek();
+// Режим правки: все действующие действия, а не только выбранного дня.
+const WD7=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const lifeBtns=must=>`<span class="lbtns"><button data-ledit aria-pressed="${lifeEditing}" aria-label="${lifeEditing?'Закончить правку':'Изменить действия'}">${lifeEditing?'✓':'✎'}</button><button data-ladd="${must?1:0}" aria-label="Добавить действие">+</button></span>`;
+function lifeEditRow(x,i,a){return `<div class="lrow led"><button class="tx" data-lopen="${x.id}">${x.time?`<time>${x.time}</time>`:''}<span class="nm">${esc(x.t)}</span><small>${x.days.every(Boolean)?'каждый день':WD7.filter((_,j)=>x.days[j]).join(', ')}${x.must?' · безоговорочное':''}</small></button><button class="mv" data-lmv="-1" data-id="${x.id}" aria-label="Выше"${i?'':' disabled'}>↑</button><button class="mv" data-lmv="1" data-id="${x.id}" aria-label="Ниже"${i<a.length-1?'':' disabled'}>↓</button></div>`;}
+let lifeEditing=false;
+function renderLife(){let k=lifeSel,s=lifeStatus(k),p=lifePlan(k),must=p.filter(x=>x.must),act=lifeActive();if(!act.length)lifeEditing=false;renderLifeWeek();
  $('lifeBody').innerHTML=`<article class="lcard ${s.s}" id="lifeCard"><span class="eyebrow">${LIFE_RU[s.s].toUpperCase()}</span><h2>${fmtDay(k)}</h2><p>${s.m?'Выполнено '+s.n+' из '+s.m:'Действий на этот день нет'}</p>${lifeTrail(k,s)}</article>`
-  +(p.length?`<div class="lhead"><h2>Действия дня</h2><small>${s.m}</small></div><div class="llist">${p.map(x=>lifeRow(x,k,false)).join('')}</div>`:`<p class="placeholder">Собери свой идеальный день</p>`)
-  +(must.length?`<div class="lhead"><h2>Безоговорочные</h2><small>${must.filter(x=>lifeDone(k,x.id)).length} из ${must.length}</small></div><div class="llist" id="lifeMust">${must.map(x=>lifeRow(x,k,true)).join('')}</div>`:'');
+  +(lifeEditing?`<div class="lhead"><h2>Все действия</h2><small>${act.length}</small>${lifeBtns(false)}</div><p class="note-muted">Правка меняет сегодня и дальше, прошлые дни — нет.</p><div class="llist">${act.map(lifeEditRow).join('')}</div><button class="lbulkbtn" data-lbulk>Вставить списком</button>`
+  :!act.length&&!p.length?`<div class="lempty"><p class="placeholder">Собери свой идеальный день</p><button data-ladd="0">+ Добавить действие</button><button data-lbulk>Вставить списком</button></div>`
+  :`<div class="lhead"><h2>Действия дня</h2><small>${s.m}</small>${lifeBtns(false)}</div><div class="llist">${p.map(x=>lifeRow(x,k,false)).join('')}</div>`
+   +(must.length?`<div class="lhead"><h2>Безоговорочные</h2><small>${must.filter(x=>lifeDone(k,x.id)).length} из ${must.length}</small>${lifeBtns(true)}</div><div class="llist" id="lifeMust">${must.map(x=>lifeRow(x,k,true)).join('')}</div>`:''));
  lifeCatApply();}
 function lifeCatApply(){let c=$('lifeCat'),s=lifeCat;if(s.from!==s.f){void c.offsetWidth;c.style.left=catLeft(s.f);document.querySelector('#lifeTrail .fill').style.width=`calc(${s.f.toFixed(4)} * (100% - 66px))`;}
  if(lifeFx){c.classList.add(lifeFx);lifeFx=null;}}
@@ -543,8 +579,33 @@ for(const [id,n] of [['lifePrev',-7],['lifeNext',7]])$(id).onclick=()=>{lifeSel=
 $('lifeNow').onclick=()=>openLife(lifeToday());
 $('lifeBody').addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.id==='lifeCat'){b.classList.remove('hop','back','purr');void b.offsetWidth;b.classList.add('purr');buzz(6);return;}
+ if(b.dataset.ledit!==undefined){lifeEditing=!lifeEditing;renderLife();$('lifeBody').querySelector('[data-ledit]').focus({preventScroll:true});return;}
+ if(b.dataset.ladd!==undefined){openLifeForm(null,b.dataset.ladd==='1');return;}
+ if(b.dataset.lbulk!==undefined){$('lbText').value='';lifeBulkPrev();$('lifeBulk').showModal();return;}
+ if(b.dataset.lopen){openLifeForm(b.dataset.lopen);return;}
+ if(b.dataset.lmv){let {id,lmv}=b.dataset;lifeMove(id,+lmv);buzz(6);renderLife();let n=$('lifeBody').querySelector(`[data-id="${id}"][data-lmv="${lmv}"]`);if(n)n.focus({preventScroll:true});return;}
  if(b.dataset.l){lifeRoll();let k=lifeSel,id=b.dataset.l,inn=b.dataset.in,on=!lifeDone(k,id);if(!lifeMark(k,id,on)){renderLife();return;}let n=Math.min(26,lifeStatus(k).n);
   if(on)snd.check(n);else snd.undo(n+1);buzz(8);lifeFx=on?'hop':'back';renderLife();let r=document.querySelector(`[data-l="${id}"][data-in="${inn}"]`);if(r){r.focus({preventScroll:true});if(on)pop(r.querySelector('b'));}}});
+// Форма действия (M21): lfId — id правки или null.
+let lfId=null,lfWas='';
+const lfPressed=el=>el.getAttribute('aria-pressed')==='true',lfToggle=el=>el.setAttribute('aria-pressed',!lfPressed(el));
+const lfRead=()=>({t:$('lfT').value,why:$('lfWhy').value,when:$('lfWhen').value,time:$('lfTime').value,days:[...$('lfDays').children].map(lfPressed),must:lfPressed($('lfMust'))});
+function lfCheck(){let f=lfRead();$('lfSave').disabled=!f.t.trim()||!f.days.includes(true);}
+function openLifeForm(id,must=false){let x=id?lifeItem(id):{t:'',why:'',when:'',time:'',days:Array(7).fill(true),must};if(!x)return;lfId=id;
+ $('lfTitle').textContent=id?'Изменить действие':'Новое действие';$('lfT').value=x.t;$('lfWhy').value=x.why;$('lfWhen').value=x.when;$('lfTime').value=x.time;
+ $('lfDays').innerHTML=WD7.map((d,i)=>`<button type="button" aria-pressed="${x.days[i]}">${d}</button>`).join('');$('lfMust').setAttribute('aria-pressed',x.must);$('lfDel').hidden=!id;
+ lfWas=JSON.stringify(lfRead());lfCheck();$('lifeDialog').showModal();if(!id)$('lfT').focus();}
+function lfTryClose(){if(JSON.stringify(lfRead())===lfWas||confirm('Закрыть без сохранения?'))$('lifeDialog').close();}
+$('lfClose').onclick=lfTryClose;$('lifeDialog').addEventListener('cancel',e=>{e.preventDefault();lfTryClose();});
+$('lifeForm').addEventListener('input',lfCheck);$('lfDays').addEventListener('click',e=>{let b=e.target.closest('button');if(b){lfToggle(b);lfCheck();}});$('lfMust').onclick=()=>lfToggle($('lfMust'));
+$('lifeForm').onsubmit=e=>{e.preventDefault();try{if(lfId)lifeEdit(lfId,lfRead());else lifeAdd(lfRead());}catch(err){toast('Проверь поля');return;}$('lifeDialog').close();renderLife();buzz(10);toast(lfId?'Сохранено':'Действие добавлено');};
+$('lfDel').onclick=()=>{if(!confirm('Удалить действие? Прошлые дни не изменятся.'))return;lifeRemove(lfId);$('lifeDialog').close();renderLife();toast('Действие удалено');};
+function lifeBulkPrev(){let r=lifeParse($('lbText').value),bad=r.filter(x=>x.err).length;$('lbPrev').innerHTML=r.map(x=>x.err?`<li class="bad">${esc(x.l)} — ${x.err}</li>`:`<li>${x.time?`<time>${x.time}</time>`:''}${esc(x.t)}</li>`).join('');
+ $('lbAdd').disabled=!r.length||bad>0;$('lbAdd').textContent=bad?'Исправь строки: '+bad:r.length?'Добавить '+r.length:'Добавить';}
+$('lbText').addEventListener('input',lifeBulkPrev);
+function lbTryClose(){if(!$('lbText').value.trim()||confirm('Закрыть без сохранения?'))$('lifeBulk').close();}
+$('lbClose').onclick=lbTryClose;$('lifeBulk').addEventListener('cancel',e=>{e.preventDefault();lbTryClose();});
+$('lbAdd').onclick=()=>{let n=lifeAddMany(lifeParse($('lbText').value));if(!n)return;$('lifeBulk').close();lifeEditing=false;renderLife();buzz(10);toast('Добавлено действий: '+n);};
 // Новый день в 05:00 — и при возврате в приложение, и если экран не закрывали.
 let lifeLast=lifeToday();
 function lifeRoll(){let t=lifeToday();if(t===lifeLast)return false;if(lifeSel===lifeLast){lifeSel=t;lifeCat=null;}lifeLast=t;return true;}
